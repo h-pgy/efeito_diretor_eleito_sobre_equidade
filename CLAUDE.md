@@ -8,6 +8,11 @@ O SAEB (notas e questionários dos alunos) é cruzado com o Censo Escolar, que t
 
 Questões metodológicas e decisões pendentes estão em `notas/metodologia/questoes_metodologicas.md`.
 
+## Dados: caveats e documentação
+
+- **Caveats:** cada tabela de microdados tem suas armadilhas registradas em `notas/caveats/<fonte>/<ano>/<tabela>.md`. Antes de carregar, limpar, cruzar ou modelar uma tabela, leia o caveat dela (skill `caveats-dados`). Problema novo nos dados entra lá, com evidência.
+- **Documentação oficial** (dicionários, Leia-me, notas técnicas): consulte com a skill `documentacao-microdados`, que usa `src/utils/documentacao` (`.venv/bin/python -m src.utils.documentacao --help`). A estrutura dos arquivos muda entre anos: não assuma caminhos.
+
 ## Arquitetura
 
 - **Notebooks Jupyter são o front-end.** Eles só orquestram e exibem resultados. A lógica fica em `src/`.

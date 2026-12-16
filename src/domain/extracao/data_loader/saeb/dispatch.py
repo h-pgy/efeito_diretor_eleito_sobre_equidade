@@ -4,7 +4,10 @@ from typing import Any
 
 from src.domain.extracao.data_loader.base import BaseLoader
 from src.domain.extracao.data_loader.dispatch import BaseDispatch
-from src.domain.extracao.data_loader.saeb.ano_2019 import AlunosSaeb2019
+from src.domain.extracao.data_loader.saeb.ano_2019 import (
+    AlunosSaeb2019,
+    DiretorSaeb2019,
+)
 
 
 class SaebDispatch(BaseDispatch):
@@ -22,6 +25,14 @@ class SaebDispatch(BaseDispatch):
         2019: AlunosSaeb2019,
     }
 
+    _DIRETOR: dict[int, type[BaseLoader]] = {
+        2019: DiretorSaeb2019,
+    }
+
     def alunos(self, **kwargs: Any) -> BaseLoader:
         """Loader da tabela de alunos (5º ano) do ano escolhido."""
         return self._resolve(self._ALUNOS, "alunos", **kwargs)
+
+    def diretor(self, **kwargs: Any) -> BaseLoader:
+        """Loader do questionário do diretor do ano escolhido."""
+        return self._resolve(self._DIRETOR, "diretor", **kwargs)

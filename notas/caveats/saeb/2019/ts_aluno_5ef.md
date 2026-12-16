@@ -1,0 +1,46 @@
+# SAEB 2019: TS_ALUNO_5EF
+
+- **Arquivo:** `microdados_saeb_2019/DADOS/TS_ALUNO_5EF.csv` (~870 MB)
+- **Loader:** `SaebDispatch(2019).alunos()` -> `AlunosSaeb2019`
+- **Dicionário:** `python -m src.utils.documentacao dicionario saeb 2019 TS_ALUNO_5EF`
+- **Unidade (uma linha = ...):** um aluno do 5º ano. `ID_ALUNO` é único (2.581.685 linhas).
+- **Formato:** separado por vírgula; `"."` marca resposta ausente no questionário (o loader já lê `"."` como NA).
+
+## Caveats
+
+### 1. Nomes no dicionário diferem dos do CSV
+
+- **Status:** tratado em `src/utils/documentacao/dicionario.py` (`_casar_com_csv`), só para a consulta ao dicionário
+- **O que é:** 43 variáveis têm grafia diferente no dicionário e no CSV. Exemplos: `TX_RESP_Q003a` no dicionário é `TX_RESP_Q003A` no CSV; `TX_RESP_BLOCO_1_LP` é `TX_RESP_BLOCO1_LP`; `ID_ESCOLA1` é `ID_ESCOLA` com a chamada da nota de rodapé 1 colada.
+- **Impacto no estudo:** `usecols` com o nome do dicionário falha. Use sempre o nome do CSV (coluna `variavel` do utilitário).
+
+### 2. Alunos sem proficiência
+
+- **Status:** aberto
+- **O que é:** 385.744 alunos (14,9%) têm `IN_PROFICIENCIA_MT = 0` e `PROFICIENCIA_MT_SAEB` vazio. Todos os que têm `IN_PROFICIENCIA_MT = 1` têm nota. Ausentes na prova de MT: 378.041 (`IN_PRESENCA_MT = 0`).
+- **Recorte (SP, municipal):** 369.166 alunos, 319.953 com proficiência em MT.
+- **Impacto no estudo:** o Y é a proficiência em MT; quem não tem nota sai da amostra.
+- **Como tratar:** filtrar `IN_PROFICIENCIA_MT == 1`. Reportar a perda e checar se ela se concentra em alunos pobres.
+
+### 3. Códigos de escola e município mascarados (começam com 6)
+
+- **Status:** aberto
+- **O que é:** escolas que não cumpriram os critérios de divulgação ou que só participaram da parte amostral têm códigos fictícios (começam com "6"). O código é o mesmo em todas as bases do SAEB 2019, mas não existe no Censo.
+- **Evidência:** nota de rodapé 1 da aba no dicionário; Leia-me, seção 6. 211.295 alunos com escola mascarada.
+- **Recorte (SP, municipal):** 14.779 alunos em 268 escolas mascaradas.
+- **Impacto no estudo:** esses alunos cruzam com `TS_DIRETOR`, mas não com o Censo. Saem da amostra quando o tratamento vier do Censo.
+- **Como tratar:** reportar a perda; ver se as escolas mascaradas diferem das demais (ex.: tamanho, já que o mascaramento depende de taxa de participação).
+
+### 4. Parte amostral, pesos e consistência com o Censo
+
+- **Status:** aberto
+- **O que é:** a base junta a parte censitária e a amostral. `IN_AMOSTRA = 1` em 32.466 alunos. Segundo o Leia-me (seção 7), os pesos (`PESO_ALUNO_MT`) servem à expansão para UF, região e país, e não recebem peso os alunos de escolas que não atingiram o número mínimo de alunos após a consistência com o Censo 2019. `IN_SITUACAO_CENSO = 0` (não consistente com o Censo) em 9.342 alunos.
+- **Impacto no estudo:** decidir se o modelo usa pesos e se exclui alunos da amostra ou não consistentes com o Censo.
+- **Como tratar:** em aberto. Ler o Relatório de Amostragem antes de decidir.
+
+### 5. Não resposta no questionário (insumo do INSE)
+
+- **Status:** aberto (ver questão 4 de `notas/metodologia/questoes_metodologicas.md`)
+- **O que é:** `IN_PREENCHIMENTO_QUESTIONARIO = 0` em 392.908 alunos (15,2%).
+- **Impacto no estudo:** o θ do INSE replicado sai do questionário; quem não respondeu não tem θ e, portanto, não tem a variável `Pobre`.
+- **Como tratar:** definir tratamento de faltantes; reportar a perda por grupo.
