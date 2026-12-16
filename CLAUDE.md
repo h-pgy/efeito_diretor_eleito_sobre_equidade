@@ -17,3 +17,7 @@ Questões metodológicas e decisões pendentes estão em `notas/metodologia/ques
   - `domain/`: o pipeline de dados propriamente dito.
 - **`domain/`** é organizado em módulos agrupadores por etapa (por exemplo, numa lógica de ETL: extratores, transformadores, modelos). Cada etapa concreta é um submódulo: limpeza do Censo, limpeza do SAEB, join, estimação do INSE etc. A estrutura dos agrupadores ainda está em discussão.
 - **Contrato dos submódulos:** cada um implementa uma classe com `__call__` que recebe um `DataFrame` e retorna um `DataFrame`. A exceção é a etapa final de modelagem, mas os resultados do modelo também são guardados em `DataFrame` para manter o padrão. O objetivo é encadear tudo depois como um pipeline.
+
+## Git
+
+- **O Claude nunca faz commit (nem push).** Quem faz commit é o usuário. Deixe as mudanças no working tree e avise o que mudou.
