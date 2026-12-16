@@ -1,3 +1,15 @@
-from src.utils.paths import resolve_path
+from src.utils.paths import (
+    Fonte,
+    dados_path,
+    microdados_path,
+    original_data_path,
+    resolve_path,
+)
 
-__all__ = ["resolve_path"]
+__all__ = [
+    "Fonte",
+    "dados_path",
+    "microdados_path",
+    "original_data_path",
+    "resolve_path",
+]

@@ -17,6 +17,13 @@ Questões metodológicas e decisões pendentes estão em `notas/metodologia/ques
   - `domain/`: o pipeline de dados propriamente dito.
 - **`domain/`** é organizado em módulos agrupadores por etapa (por exemplo, numa lógica de ETL: extratores, transformadores, modelos). Cada etapa concreta é um submódulo: limpeza do Censo, limpeza do SAEB, join, estimação do INSE etc. A estrutura dos agrupadores ainda está em discussão.
 - **Contrato dos submódulos:** cada um implementa uma classe com `__call__` que recebe um `DataFrame` e retorna um `DataFrame`. A exceção é a etapa final de modelagem, mas os resultados do modelo também são guardados em `DataFrame` para manter o padrão. O objetivo é encadear tudo depois como um pipeline.
+- **Padrão dispatch por fonte e ano:** toda etapa que depende da fonte (SAEB, Censo) e do ano (2019, 2023) segue a estrutura do `data_loader`. Isso vale para loaders, limpeza e as próximas etapas.
+  - Dentro de cada etapa há um pacote por fonte (`saeb/`, `censo/`) e, dentro dele, um subpacote por ano (`ano_2019/`, `ano_2023/`). Python não aceita módulo que começa com número, por isso o prefixo `ano_`. Os dois anos são sempre criados, mesmo vazios.
+  - Cada classe concreta fica no seu ano (ex.: `saeb/ano_2019/alunos.py` → `AlunosSaeb2019`).
+  - Cada fonte tem um `dispatch.py` com uma subclasse de `BaseDispatch`. Ela funciona como factory: é inicializada com o ano, define `FONTE`, `ANOS` e um registro `{ano: classe}` por tabela, e tem um método por tabela (ex.: `alunos()`) que chama `self._resolve` e devolve a classe certa do ano. Os nomes dos métodos são iguais entre os anos.
+  - Uso: `SaebDispatch(2019).alunos()` devolve o loader de alunos de 2019. Ano não suportado dá `ValueError`; ano suportado sem implementação dá `NotImplementedError`.
+  - Para suportar um ano novo numa tabela, cria-se a classe em `ano_XXXX/` e acrescenta-se uma linha no registro do dispatch.
+  - Referência: `src/domain/extracao/data_loader/` (`dispatch.py` e `saeb/`).
 
 ## Git
 

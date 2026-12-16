@@ -1,0 +1,27 @@
+"""Dispatch do SAEB: devolve o loader de cada tabela para o ano escolhido."""
+
+from typing import Any
+
+from src.domain.extracao.data_loader.base import BaseLoader
+from src.domain.extracao.data_loader.dispatch import BaseDispatch
+from src.domain.extracao.data_loader.saeb.ano_2019 import AlunosSaeb2019
+
+
+class SaebDispatch(BaseDispatch):
+    """Factory dos loaders do SAEB.
+
+    Exemplo:
+        loader = SaebDispatch(2019).alunos(usecols=["ID_ALUNO", "PROFICIENCIA_MT_SAEB"])
+        df = loader()
+    """
+
+    FONTE = "SAEB"
+    ANOS = (2019, 2023)
+
+    _ALUNOS: dict[int, type[BaseLoader]] = {
+        2019: AlunosSaeb2019,
+    }
+
+    def alunos(self, **kwargs: Any) -> BaseLoader:
+        """Loader da tabela de alunos (5º ano) do ano escolhido."""
+        return self._resolve(self._ALUNOS, "alunos", **kwargs)
