@@ -7,6 +7,7 @@ from src.pipeline.tratamento.filtro.base import OrquestradorFiltros
 from src.pipeline.tratamento.filtro.censo.ano_2019 import (
     FiltrosEscolasCenso2019,
     FiltrosGestorCenso2019,
+    FiltrosMatriculaCenso2019,
 )
 
 
@@ -35,6 +36,9 @@ class CensoFiltrosDispatch(BaseDispatch[OrquestradorFiltros]):
     _GESTOR: dict[int, type[OrquestradorFiltros]] = {
         2019: FiltrosGestorCenso2019,
     }
+    _MATRICULA: dict[int, type[OrquestradorFiltros]] = {
+        2019: FiltrosMatriculaCenso2019,
+    }
 
     def escolas(self, **kwargs: Any) -> OrquestradorFiltros:
         """Orquestrador dos filtros das escolas (`ESCOLAS`)."""
@@ -43,3 +47,7 @@ class CensoFiltrosDispatch(BaseDispatch[OrquestradorFiltros]):
     def gestor(self, **kwargs: Any) -> OrquestradorFiltros:
         """Orquestrador dos filtros dos gestores (`GESTOR`)."""
         return self._resolve(self._GESTOR, "gestor", **kwargs)
+
+    def matricula(self, **kwargs: Any) -> OrquestradorFiltros:
+        """Orquestrador dos filtros das matrículas (`MATRICULA_<REGIAO>`)."""
+        return self._resolve(self._MATRICULA, "matricula", **kwargs)

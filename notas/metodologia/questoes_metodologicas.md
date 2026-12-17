@@ -12,7 +12,7 @@ Notas sobre o desenho do estudo: efeito do diretor eleito sobre o desempenho em 
 | Controles do diretor vêm do Censo (`GESTOR`), não do SAEB; raça e sexo do diretor ficam fora | **Adotado** |
 | Raça do aluno: uma dummy preto/pardo/indígena (base: branco ou amarelo) e uma dummy de não declarada ("Não quero declarar", `*` ou NA) | **Adotado** |
 | Itens do INSE recodificados exatamente como no Anexo da nota técnica do INEP (questão 4) | **Adotado** |
-| `MATRICULA` do Censo fora do modelo principal (deficiência agregada fica para robustez; tamanho da escola vem do SAEB) | **Adotado** |
+| `MATRICULA` do Censo entra agregada por escola: total de alunos de todas as etapas (tamanho da escola e denominador das razões por aluno) e média de alunos por turma de 5º ano (2026-12-17; antes ficava fora). Deficiência agregada continua só para robustez | **Adotado** |
 | Tratamento: eleito = eleição + seleção e eleição; concursado = concurso; base indicado = indicação + seleção e indicação; "Outro" sai (questão 3) | **Adotado** |
 | Controles do diretor (do `GESTOR`): `is_graduacao` e `is_pos_graduacao`, com base no diretor sem superior completo; vínculo (`TP_TIPO_CONTRATACAO`) fica fora por depender da forma de acesso | **Adotado** |
 | Demais pontos abaixo | Em aberto, para revisitar |
@@ -102,10 +102,10 @@ Fonte: `notas/referencias/indicador_nivel_socioeconomico_saeb_2019_nota_tecnica 
 - **Composição da escola:** INSE médio ou proporção de pobres da escola. Separa o efeito individual de ser pobre do efeito de estar numa escola pobre (decomposição de Mundlak).
 - **Raça (ADOTADO):** `is_preto_pardo_indigena` (preta, parda ou indígena) contra a base branca ou amarela. "Não quero declarar" (11,3% da amostra filtrada de 2019), `*` (1,1%) e NA (1,1%) viram `is_raca_nao_declarada`, uma categoria própria, para não saírem da amostra nem se misturarem à base (`TratamentoAlunosSaeb2019`).
 - **Controles ruins:** defasagem idade-série, reprovação, experiência do diretor etc. podem ser consequência do tipo de gestão. Evitar ou justificar.
-- Nível 2: infraestrutura, tamanho da escola, localização (urbana/rural).
+- Nível 2 (decidido em 2026-12-17): localização (urbana/rural), tamanho da escola (`n_alunos`, total de alunos do Censo), média de alunos por turma de 5º ano (entra com `n_alunos`; o número de turmas fica fora, porque é quase `n_alunos` ÷ alunos por turma e daria multicolinearidade), internet, desktops por aluno e profissionais de apoio pedagógico por aluno (`QT_PROF_PEDAGOGIA`, onde está o coordenador pedagógico). `QT_PROF_COORDENADOR` fica de fora: é coordenador de turno/disciplinar, não pedagógico (caveat 8 de `escolas.md`). Razões por aluno usam o total de alunos da escola, não só do 5º ano. Salas ficaram de fora, tanto alunos por sala quanto o número de salas. A sala é física e a rede tem mais de um turno, então alunos por sala mede ocupação do prédio, não tamanho de turma. Além disso, `QT_SALAS_UTILIZADAS` tem valores impossíveis (caveat 9 de `escolas.md`). Lista longa de infraestrutura (biblioteca, laboratórios etc.) descartada.
 - **Diretor:** escolaridade e pós-graduação do `GESTOR` do Censo (o SAEB 2019 não pergunta). Raça e sexo do diretor ficam fora: não há razão para confundirem a relação, e só acrescentariam ruído causal.
 - **Deficiência:** o SAEB 2019 não informa deficiência do aluno, e o Censo não cruza no nível do aluno. O possível é a proporção de alunos com deficiência (em especial intelectual) no 5º ano da escola, agregada da `MATRICULA`: controle de composição, fraco, que fica para **robustez**, não para o modelo principal.
-- **Tamanho da escola:** número de alunos (ou de turmas) do 5º ano da escola no próprio SAEB, sem precisar da `MATRICULA`.
+- **Tamanho da escola (decidido em 2026-12-17):** total de alunos da escola no Censo (`n_alunos` da `MATRICULA`, todas as etapas). Substitui a contagem de alunos de 5º ano no SAEB.
 - **Gestão democrática** (`IN_ORGAO_CONSELHO_ESCOLAR`, `IN_ORGAO_GREMIO_ESTUDANTIL`): fora dos controles, por serem prováveis mediadores (`notas/caveats/censo_escolar/2019/escolas.md`, caveat 3).
 
 ## 7. Detalhes do SAEB

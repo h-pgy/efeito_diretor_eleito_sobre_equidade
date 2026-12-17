@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from src.pipeline.tratamento.variaveis.base import BaseTratamento
+from src.pipeline.tratamento.variaveis.base import BaseTratamento, TipoTratamento
 from src.pipeline.tratamento.variaveis.censo.ano_2019.mapeamento_colunas import GESTOR
 from src.pipeline.tratamento.variaveis.exceptions import CodigoInesperadoError
 
@@ -59,6 +59,7 @@ class TratamentoGestorCenso2019(BaseTratamento):
         CensoTratamentoDispatch(2019).gestor()(df_gestor)
     """
 
+    TIPO = TipoTratamento.RECODIFICACAO
     colunas = ("CO_ENTIDADE", "TP_TIPO_ACESSO_CARGO", "TP_ESCOLARIDADE", "IN_POS_NENHUM", *_DESCARTADAS)
     papeis = GESTOR
     UNIDADE = "gestores"

@@ -3,7 +3,7 @@
 import pandas as pd
 
 from src.pipeline.extracao.data_loader.saeb.ano_2019.colunas import ITENS_INSE
-from src.pipeline.tratamento.variaveis.base import BaseTratamento
+from src.pipeline.tratamento.variaveis.base import BaseTratamento, TipoTratamento
 from src.pipeline.tratamento.variaveis.exceptions import CodigoInesperadoError
 from src.pipeline.tratamento.variaveis.saeb.ano_2019.mapeamento_colunas import ALUNOS
 from src.pipeline.tratamento.variaveis.saeb.ano_2019.recodificacao_inse import (
@@ -62,6 +62,7 @@ class TratamentoAlunosSaeb2019(BaseTratamento):
         SaebTratamentoDispatch(2019).alunos()(df_alunos)
     """
 
+    TIPO = TipoTratamento.RECODIFICACAO
     colunas = ("ID_AREA", "TX_RESP_Q002", *ITENS_INSE, *_DESCARTADAS)
     papeis = ALUNOS
     UNIDADE = "alunos"

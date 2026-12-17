@@ -30,6 +30,13 @@ ESCOLAS: tuple[str, ...] = (
     # Contexto
     "TP_LOCALIZACAO",
     "TP_LOCALIZACAO_DIFERENCIADA",
+    # Controles de escola
+    "IN_INTERNET",
+    "QT_DESKTOP_ALUNO",  # 88888 = valor extremo (caveat 2)
+    # Apoio pedagógico ao diretor, para a razão por aluno da escola (88888:
+    # caveat 2). QT_PROF_COORDENADOR fica de fora: é de turno/disciplinar,
+    # não pedagógico (caveat 8).
+    "QT_PROF_PEDAGOGIA",  # inclui coordenador(a) pedagógico(a)
 )
 
 GESTOR: tuple[str, ...] = (
@@ -52,9 +59,9 @@ GESTOR: tuple[str, ...] = (
     "IN_POS_NENHUM",
 )
 
-# Fora do modelo principal; fica para robustez (proporção de alunos com
-# deficiência no 5º ano da escola). Só entra agregada por escola: o ID_ALUNO
-# do Censo não cruza com o do SAEB.
+# Entra agregada por escola (AgregacaoMatriculaCenso2019): total de alunos e
+# média de alunos por turma de 5º ano. A deficiência fica para robustez. Só entra
+# agregada: o ID_ALUNO do Censo não cruza com o do SAEB.
 MATRICULA: tuple[str, ...] = (
     # Chaves e recorte
     "CO_ENTIDADE",

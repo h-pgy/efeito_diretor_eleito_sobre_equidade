@@ -20,3 +20,23 @@ GESTOR: dict[Papel, tuple[str, ...]] = {
     Papel.TRATAMENTO: ("is_eleito", "is_concursado"),
     Papel.CONTROLE: ("is_graduacao", "is_pos_graduacao"),
 }
+
+# Base: escola urbana. Desktops e profissionais de apoio pedagógico ficam em
+# número absoluto e viram razões por aluno depois do merge.
+ESCOLAS: dict[Papel, tuple[str, ...]] = {
+    Papel.CHAVE: ("id_escola",),  # CO_ENTIDADE (base/chaves.py)
+    Papel.CONTROLE: (
+        "is_rural",
+        "is_internet",
+        "qt_desktop_aluno",
+        "qt_prof_pedagogia",
+    ),
+}
+
+# Agregação por escola (AgregacaoMatriculaCenso2019). `n_alunos` (todas as
+# etapas) é o tamanho da escola e o denominador das razões por aluno,
+# calculadas depois do merge.
+MATRICULA: dict[Papel, tuple[str, ...]] = {
+    Papel.CHAVE: ("id_escola",),  # CO_ENTIDADE (base/chaves.py)
+    Papel.CONTROLE: ("n_alunos", "media_alunos_turma_5ano"),
+}

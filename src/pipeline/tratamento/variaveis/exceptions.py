@@ -8,9 +8,10 @@ aqui, em `exceptions.py` (exceção à regra de uma classe por arquivo).
 class TratamentoInvalidoError(TypeError):
     """Um tratamento de variáveis não respeita o contrato de `BaseTratamento`.
 
-    Aparece quando `tratar` devolve algo que não é DataFrame ou mexe nas
-    linhas (remove, acrescenta ou reordena). Tirar linha é papel dos
-    filtros, que rodam antes.
+    Aparece quando a subclasse não declara o `TIPO`, quando `tratar` devolve
+    algo que não é DataFrame, quando uma recodificação mexe nas linhas
+    (remove, acrescenta ou reordena; tirar linha é papel dos filtros) ou
+    quando uma agregação devolve chave repetida.
     """
 
 

@@ -25,6 +25,10 @@ from src.pipeline.tratamento.filtro.censo.ano_2019.filtros.filtro_fora_localizac
 from src.pipeline.tratamento.filtro.censo.ano_2019.filtros.filtro_fora_unidade_prisional import (
     FiltroForaUnidadePrisional,
 )
+from src.pipeline.tratamento.filtro.censo.ano_2019.filtros.filtro_matricula_escolarizacao import (
+    ATENDIMENTOS_ESCOLARIZACAO,
+    FiltroMatriculaEscolarizacao,
+)
 from src.pipeline.tratamento.filtro.censo.ano_2019.filtros.filtro_nao_educacao_indigena import (
     FiltroNaoEducacaoIndigena,
 )
@@ -40,6 +44,7 @@ from src.pipeline.tratamento.filtro.censo.ano_2019.filtros.filtro_vinculo_secret
 
 __all__ = [
     "ACESSOS_CLASSIFICAVEIS",
+    "ATENDIMENTOS_ESCOLARIZACAO",
     "FiltroAcessoClassificavel",
     "FiltroAcessoInformado",
     "FiltroCargoDiretor",
@@ -48,6 +53,7 @@ __all__ = [
     "FiltroEscolaUmDiretor",
     "FiltroForaLocalizacaoDiferenciada",
     "FiltroForaUnidadePrisional",
+    "FiltroMatriculaEscolarizacao",
     "FiltroNaoEducacaoIndigena",
     "FiltroOfereceAnosIniciais",
     "FiltroSpMunicipal",
