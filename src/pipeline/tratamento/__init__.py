@@ -7,11 +7,21 @@ from src.pipeline.tratamento.filtro import (
     OrquestradorFiltros,
     SaebFiltrosDispatch,
 )
+from src.pipeline.tratamento.variaveis import (
+    BaseTratamento,
+    CensoTratamentoDispatch,
+    SaebTratamentoDispatch,
+    TratamentoInvalidoError,
+)
 
 __all__ = [
     "BaseFiltroTratamento",
+    "BaseTratamento",
     "CensoFiltrosDispatch",
+    "CensoTratamentoDispatch",
     "FiltroInvalidoError",
     "OrquestradorFiltros",
     "SaebFiltrosDispatch",
+    "SaebTratamentoDispatch",
+    "TratamentoInvalidoError",
 ]

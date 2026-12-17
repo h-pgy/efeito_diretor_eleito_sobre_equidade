@@ -4,6 +4,8 @@ Guia para montar a base do estudo (aluno no nível 1, escola no nível 2). Basea
 
 ## Chaves
 
+O merge recebe as tabelas já tratadas, com colunas em snake_case minúsculo: as chaves chegam como `id_escola` e `co_entidade`. Os nomes abaixo são os dos microdados.
+
 | Ligação | SAEB | Censo | Observação |
 |---|---|---|---|
 | Escola | `ID_ESCOLA` | `CO_ENTIDADE` | Código INEP de 8 dígitos. **Única chave entre SAEB e Censo.** |

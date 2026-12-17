@@ -6,7 +6,7 @@ Este projeto testa, com modelo multinível (aluno no nível 1, escola no nível 
 
 O SAEB (notas e questionários dos alunos) é cruzado com o Censo Escolar, que traz a forma de ingresso do diretor: eleito (tratamento), concursado (controle) ou indicado (base). O Y é a proficiência em matemática. A pobreza vem de um corte no θ de uma réplica do INSE, estimada por TRI (`mirt` via rpy2) sobre a amostra do estudo. Os controles incluem raça (preto/pardo, indígena; base: branco). A primeira etapa é a regressão linear múltipla; depois vem o multinível com slope aleatório para `Pobre`.
 
-Questões metodológicas e decisões pendentes estão em `notas/metodologia/questoes_metodologicas.md`.
+Questões metodológicas e decisões pendentes estão em `notas/metodologia/questoes_metodologicas.md`. A ordem das etapas (filtros → tratamento de variáveis → merge → features da amostra final → modelos) e o porquê estão em `notas/metodologia/ordem_pipeline.md`.
 
 ## Dados: caveats e documentação
 
@@ -44,6 +44,13 @@ Questões metodológicas e decisões pendentes estão em `notas/metodologia/ques
   - Cada tabela de cada fonte e ano tem um orquestrador em `<fonte>/ano_XXXX/<tabela>.py` (ex.: `FiltrosAlunosSaeb2019`) que registra os filtros em `FILTROS`, uma tupla: a ordem dela é a ordem de execução. Todo orquestrador começa pelo `FiltroSpMunicipal` da fonte (recorte SP, rede municipal), mesmo que a leitura já tenha filtrado: é redundante de propósito. Depois da chamada, `orquestrador.relatorio` dá as linhas antes/depois de cada filtro (fluxo da amostra).
   - **Print padronizado:** ao rodar, o orquestrador imprime um bloco com a entrada, cada filtro (nome, `descricao`, linhas antes → depois, removidas em número e em % da entrada do filtro) e o total. Um filtro chamado sozinho imprime o mesmo passo, com o prefixo `[filtro]`. Para calar, use `verbose=False` (no construtor do orquestrador, no dispatch ou na chamada do filtro). O orquestrador declara `UNIDADE` ("alunos", "gestores"...) e, quando a linha não é a escola, `CHAVE_ESCOLA` (`ID_ESCOLA`/`CO_ENTIDADE`), e aí conta também as escolas que saem. O registro de cada passo é o `PassoFiltro` (`filtro/base/passo_filtro.py`). `orquestrador.resumo()` devolve o texto do bloco para imprimir de novo.
   - Dispatch: `SaebFiltrosDispatch(2019).alunos()` devolve o orquestrador, como nos loaders.
+- **Tratamento de variáveis** (`src/pipeline/tratamento/variaveis/`), depois dos filtros e antes do merge:
+  - Só recodificações que não dependem da amostra final. O que depende dela (θ do INSE, corte de pobreza, composição da escola) vem depois do merge (`notas/metodologia/ordem_pipeline.md`).
+  - Uma subclasse de `BaseTratamento` (`variaveis/base/`) por tabela, fonte e ano, em `<fonte>/ano_XXXX/<tabela>.py` (ex.: `TratamentoGestorCenso2019`). Ela define `colunas` e `descricao` e implementa `tratar(df) -> df` com os nomes originais dos microdados.
+  - O `__call__` valida as colunas, chama `tratar` numa cópia, garante que as linhas são as mesmas (tratamento não tira linha: isso é de filtro) e **padroniza os nomes das colunas em snake_case minúsculo**. Da saída do tratamento em diante, os nomes são minúsculos (`ID_ESCOLA` → `id_escola`).
+  - Dispatch: `CensoTratamentoDispatch(2019).gestor()`, como nos filtros.
+- **Nomes de coluna:** `src/utils/nomes_colunas/` tem `snake_case(nome)` e `padronizar_colunas(df)`. A segunda levanta `ColunasDuplicadasError` se dois nomes virarem o mesmo.
+- **Merge:** junta fontes, então tem **dispatch só por ano**, não por fonte.
 - **Cache dos loaders** (`src/utils/cache/`, usado pelo `BaseLoader`):
   - Na primeira leitura, a tabela inteira (sem filtro nem `usecols`) vira Parquet em `data/cache/<ano>/<fonte>/<tabela>__<hash>.parquet`. Toda leitura, inclusive a primeira, sai do Parquet; `filtro`, `usecols`, `nrows` e `dtype` são aplicados nessa leitura.
   - O `<hash>` é do arquivo `.py` da classe concreta do loader: mudou esse arquivo, o cache antigo é apagado e refeito sozinho. O cache não é versionado.
