@@ -5,6 +5,7 @@ from src.domain.extracao.data_loader.filtros import (
     BaseFiltro,
     ColunaAusenteError,
     Filtro,
+    FiltroColunas,
     FiltroValores,
 )
 from src.domain.extracao.data_loader.saeb import SaebDispatch
@@ -17,6 +18,7 @@ __all__ = [
     "ColunaAusenteError",
     "CsvLoader",
     "Filtro",
+    "FiltroColunas",
     "FiltroValores",
     "SaebDispatch",
 ]

@@ -1,0 +1,59 @@
+# Como fazer os merges
+
+Guia para montar a base do estudo (aluno no nível 1, escola no nível 2). Baseado no notebook antigo `notas/referencias/05_merge_data.ipynb` (versão nacional, com LP) e nos caveats de cada tabela.
+
+## Chaves
+
+| Ligação | SAEB | Censo | Observação |
+|---|---|---|---|
+| Escola | `ID_ESCOLA` | `CO_ENTIDADE` | Código INEP de 8 dígitos. **Única chave entre SAEB e Censo.** |
+| Município | `ID_MUNICIPIO` | `CO_MUNICIPIO` | Código IBGE de 7 dígitos. Para cluster ou 3º nível, não para juntar tabelas. |
+| Aluno | `ID_ALUNO` | `ID_ALUNO` | **Não cruzam.** No SAEB é um código próprio, numérico de 8 dígitos (ex.: `34861425`). No Censo é um hash hexadecimal de 32 caracteres (ex.: `2CD712F0670B8A5F7CD524895C8D6C09`). O `ID_ALUNO` do SAEB só serve para checar duplicação dentro do SAEB. |
+| Turma | `ID_TURMA` | `ID_TURMA` | Códigos próprios de cada base: não cruzar. |
+
+Consequência: tudo o que vem do Censo entra **no nível da escola**. Informação de aluno do Censo (ex.: deficiência na `MATRICULA`) só entra agregada por escola antes do merge.
+
+## Ordem
+
+A base é o aluno do SAEB; tudo o mais é tabela de escola (uma linha por `CO_ENTIDADE`) juntada a ela.
+
+1. **SAEB alunos** (`TS_ALUNO_5EF`), já limpo: SP, municipal, com `IN_PROFICIENCIA_MT == 1`. Uma linha por `ID_ALUNO`.
+2. **+ Censo escolas** (`ESCOLAS`), já filtrado para as escolas elegíveis (municipal de SP, ativa, regular, oferece anos iniciais, fora de unidade prisional ou socioeducativa). Funciona como filtro de elegibilidade: aluno de escola fora dessa lista sai.
+3. **+ Censo gestor** (`GESTOR`), reduzido a **uma linha por escola**: só `TP_CARGO_GESTOR == 1`, com a regra para escolas com dois diretores já aplicada (caveat 2 de `gestor.md`). Traz o tratamento (`TP_TIPO_ACESSO_CARGO`) e a escolaridade do diretor.
+4. **Tamanho da escola** sai do próprio SAEB: número de alunos (ou de turmas, `ID_TURMA`) do 5º ano por escola, calculado antes ou depois dos merges.
+
+A `MATRICULA` do Censo **não entra no modelo principal** (decidido em 2026-12-16). O loader continua pronto, com a lista de colunas em `censo/ano_2019/colunas.py`, para uma robustez com a proporção de alunos com deficiência no 5º ano da escola. Se entrar, vai agregada por escola (uma linha por `CO_ENTIDADE`) e junta como as demais tabelas de escola.
+
+O `TS_DIRETOR` do SAEB não entra por enquanto (não tem forma de acesso nem escolaridade em 2019). Se voltar a entrar, também precisa virar uma linha por escola antes, porque 53 escolas de SP têm mais de um questionário (caveat 1 de `ts_diretor.md`).
+
+## Padrão de cada merge (do notebook antigo, com ajustes)
+
+- **Tipo da chave igual dos dois lados.** No notebook as chaves viravam `str` e era conferido `str.len() == 8`. Com os loaders atuais, `ID_ESCOLA` e `CO_ENTIDADE` saem do Parquet como inteiros: basta garantir o mesmo dtype dos dois lados.
+- **Lado direito único na chave** antes do merge, e o merge com `validate="m:1"` (aluno × escola), para o pandas falhar se uma escola vier duplicada, em vez de duplicar alunos sem avisar.
+- **`indicator=True`** e reportar a contagem de `_merge` (`both`, `left_only`, `right_only`) antes de filtrar. Toda perda entra no relatório de amostra.
+- Depois de cada merge, checar que `ID_ALUNO` continua único.
+- **Prefixo por fonte** nas colunas que não são chave: `al_` (aluno SAEB), `esc_` (escola Censo), `dir_` (diretor Censo) e, se a matrícula voltar, `mat_`. Evita colisão de nomes como `possui_computador`, que existia em aluno e em escola.
+- Filtrar `both` só depois de registrar as perdas.
+
+## Perdas esperadas (registrar cada uma)
+
+| Etapa | Motivo | Onde está documentado |
+|---|---|---|
+| Aluno sem proficiência | `IN_PROFICIENCIA_MT == 0` | `ts_aluno_5ef.md`, caveat 2 |
+| Aluno → escola | Escola mascarada (código começa com 6), que não existe no Censo: 14.779 alunos em 268 escolas no recorte SP municipal | `ts_aluno_5ef.md`, caveat 3 |
+| Aluno → escola | Escola fora dos critérios de elegibilidade | filtro de escolas |
+| Escola → diretor | Escola ativa sem diretor declarado no Censo | `gestor.md`, caveat 3 |
+| Escola → diretor | Escola com dois diretores, se a regra for excluir | `gestor.md`, caveat 2 |
+
+No notebook antigo (nacional), 12,9% dos diretores do SAEB não acharam escola no Censo. É o mesmo efeito do mascaramento.
+
+## Diferenças em relação ao notebook antigo
+
+- Era nacional e usava proficiência em LP; agora é SP municipal e MT.
+- Juntava `TS_DIRETOR` com o `GESTOR` em outer join e só mantinha `both`. Isso tirava escolas sem questionário de diretor do SAEB, embora o tratamento venha só do Censo. Agora o `TS_DIRETOR` não entra.
+- Não deixava explícita a regra para escolas com dois diretores no Censo. Agora ela é aplicada antes do merge.
+- Usava como controle variáveis que hoje ficam de fora: raça e sexo do diretor, `escola_possui_conselho` (provável mediador; caveat 3 de `escolas.md`) e reprovação do aluno (controle ruim; questão 6 de `questoes_metodologicas.md`).
+
+## 2023
+
+Conferir se as chaves mantêm nome e formato (dicionário de 2023) antes de reaproveitar este roteiro.

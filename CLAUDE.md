@@ -34,7 +34,8 @@ Questões metodológicas e decisões pendentes estão em `notas/metodologia/ques
   - `concrete_loader/`: loaders concretos por formato de arquivo, que herdam das bases (`csv_loader.py` → `CsvLoader`).
   - `filtros/`: o protocolo `Filtro`, a `BaseFiltro` e os filtros concretos, um por arquivo, mais o `exceptions.py`.
   - `saeb/`, `censo/`: os loaders de cada fonte e ano, que herdam de `concrete_loader/`.
-  - Loaders de CSV herdam de `CsvLoader` e só declaram `FONTE`, `ANO`, `ARQUIVO`, `SEP` e `NA_VALUES`.
+  - Loaders de CSV herdam de `CsvLoader` e só declaram `FONTE`, `ANO`, `ARQUIVO`, `SEP`, `NA_VALUES` e `COLUNAS`.
+  - `COLUNAS` são as colunas lidas por padrão (viram um `FiltroColunas`). A lista fica em `<fonte>/ano_XXXX/colunas.py`, fora do arquivo do loader, para que mudá-la não mude o hash do cache. Na chamada, `filtro_colunas=FiltroColunas([...])` troca a lista e `todas_colunas=True` lê tudo.
   - Todo loader aceita `filtro=`, um objeto que segue o protocolo `Filtro` (`filtros/filtro.py`). Com filtro, o `BaseLoader` lê em blocos (`chunksize`) e aplica o filtro em cada bloco.
   - Filtro novo: criar um arquivo em `filtros/` com uma subclasse de `BaseFiltro`, definir `colunas`, implementar `mascara(df)` e exportá-la no `__init__.py`. A validação de colunas e da máscara vem pronta. O caso comum é `FiltroValores({"CO_UF": [35], "TP_DEPENDENCIA": [3]})`.
 - **Cache dos loaders** (`src/utils/cache/`, usado pelo `BaseLoader`):

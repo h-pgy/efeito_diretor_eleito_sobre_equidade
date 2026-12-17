@@ -1,5 +1,6 @@
 """Loader da tabela de escolas do Censo Escolar 2019 (ESCOLAS.CSV)."""
 
+from src.domain.extracao.data_loader.censo.ano_2019 import colunas
 from src.domain.extracao.data_loader.concrete_loader import CsvLoader
 from src.utils.paths import Fonte
 
@@ -18,3 +19,4 @@ class EscolasCenso2019(CsvLoader):
     ANO = 2019
     ARQUIVO = "ESCOLAS.CSV"
     SEP = "|"
+    COLUNAS = colunas.ESCOLAS

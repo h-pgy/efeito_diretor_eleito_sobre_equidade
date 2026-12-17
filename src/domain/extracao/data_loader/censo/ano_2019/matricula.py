@@ -3,6 +3,7 @@
 from typing import Any
 
 from src.domain.extracao.data_loader.base import CHUNKSIZE_PADRAO
+from src.domain.extracao.data_loader.censo.ano_2019 import colunas
 from src.domain.extracao.data_loader.concrete_loader import CsvLoader
 from src.domain.extracao.data_loader.filtros import Filtro
 from src.utils.paths import Fonte
@@ -29,6 +30,7 @@ class MatriculaCenso2019(CsvLoader):
     FONTE = Fonte.CENSO
     ANO = 2019
     SEP = "|"
+    COLUNAS = colunas.MATRICULA
 
     def __init__(
         self,

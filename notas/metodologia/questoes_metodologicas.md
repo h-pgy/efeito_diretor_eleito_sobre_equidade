@@ -8,6 +8,9 @@ Notas sobre o desenho do estudo: efeito do diretor eleito sobre o desempenho em 
 |---|---|
 | Slope aleatório para `Pobre` no nível da escola | **Adotado** (entra quando passarmos ao multinível) |
 | Etapa atual: regressão linear múltipla (OLS) antes do multinível | **Em andamento** |
+| Sem pesos amostrais (5º ano público é censitário; pesos são ajuste de não resposta) | **Adotado** |
+| Controles do diretor vêm do Censo (`GESTOR`), não do SAEB; raça e sexo do diretor ficam fora | **Adotado** |
+| `MATRICULA` do Censo fora do modelo principal (deficiência agregada fica para robustez; tamanho da escola vem do SAEB) | **Adotado** |
 | Demais pontos abaixo | Em aberto, para revisitar |
 
 ## Modelo de referência
@@ -48,13 +51,44 @@ Nota_ij = γ00 + γ01·Eleito_j + γ02·Conc_j
 
 - Reestimar a TRI só na subamostra muda a referência da escala: θ passa a ter média 0 *dentro* da amostra, e "pobre" vira "relativamente pobre entre alunos de escolas municipais paulistas". Isso precisa ficar explícito.
 - **Comparabilidade 2019 × 2023:** fixar os parâmetros dos itens (do INEP ou os de 2019) e só estimar θ em 2023. Checar se os itens do questionário mudaram.
-- Se o microdado de 2019 trouxer o INSE do aluno, comparar com o θ replicado como validação.
+- **O microdado de 2019 não traz o INSE do aluno.** Só há `NIVEL_SOCIO_ECONOMICO` (níveis I a VII) por escola, em `TS_ESCOLA`. Dá para validar o θ replicado só no agregado da escola.
 - **Faltantes:** a não resposta no questionário do aluno é alta e provavelmente maior entre os mais pobres. Definir o tratamento e reportar quantos casos se perdem.
+
+### Como o INEP construiu o INSE 2019
+
+Fonte: `notas/referencias/indicador_nivel_socioeconomico_saeb_2019_nota_tecnica (1).pdf` (Quadro 1, p. 7; pesos, p. 8; resultados, p. 9; notas do Anexo).
+
+- **Modelo:** TRI com modelo de resposta graduada (GRM, Samejima), `mirt()` do R; θ por EAP (`fscores`); escala transformada para média 5 e DP 1 no Brasil.
+- **15 itens.** A nota usa a numeração do questionário unificado; no CSV do 5º ano (`TS_ALUNO_5EF`) eles são:
+
+| Item | Nota técnica | CSV 5º ano | Recodificação do INEP |
+|---|---|---|---|
+| Escolaridade da mãe | Q008 | `TX_RESP_Q004` | 1 não completou o 5º ano … 5 superior completo; "Não sei" (`f`) vira faltante |
+| Escolaridade do pai | Q009 | `TX_RESP_Q005` | idem |
+| Geladeira | Q019 | `TX_RESP_Q009A` | nenhuma ou uma / duas ou mais |
+| Computador | Q021 | `TX_RESP_Q009C` | nenhum / um / dois ou mais |
+| Quartos | Q022 | `TX_RESP_Q009D` | nenhum ou um / dois / três ou mais |
+| Televisão | Q023 | `TX_RESP_Q009E` | nenhuma ou uma / duas / três ou mais |
+| Banheiro | Q024 | `TX_RESP_Q009F` | nenhum ou um / dois / três ou mais |
+| Carro | Q025 | `TX_RESP_Q009G` | nenhum / um / dois ou mais |
+| Wi-Fi | Q027 | `TX_RESP_Q010B` | não / sim |
+| Mesa para estudar | Q029 | `TX_RESP_Q010D` | não / sim |
+| Garagem | Q030 | `TX_RESP_Q010E` | não / sim |
+| Micro-ondas | Q031 | `TX_RESP_Q010F` | não / sim |
+| Aspirador de pó | Q032 | `TX_RESP_Q010G` | não / sim |
+| Máquina de lavar | Q033 | `TX_RESP_Q010H` | não / sim |
+| Freezer | Q034 | `TX_RESP_Q010I` | não / sim |
+
+- **Ficaram fora do INSE** itens socioeconômicos do questionário: `Q007` (faxina), `Q008A`–`C` (rua pavimentada, água, iluminação), `Q009B` (tablet), `Q010A` (TV a cabo), `Q010C` (quarto só seu).
+- **Aluno válido:** pelo menos 8 respostas válidas entre os 15 itens (critério do INEP para receber peso do INSE). É diferente de `IN_PREENCHIMENTO_QUESTIONARIO`; usar como critério para quem recebe θ.
+- **Pesos:** o INEP usou pesos próprios do INSE, que não estão no microdado do aluno. Nas públicas, servem só para compensar perdas; os pesos de proficiência (`PESO_ALUNO_MT`) são outra coisa.
+- **A decidir:** replicar exatamente essa recodificação (recomendado, para comparar com o INSE da escola) ou usar as categorias originais.
 
 ## 5. Ponto de corte de pobreza
 
 - 2 DP abaixo da média ≈ 2–3% dos alunos, se θ for aproximadamente normal. Muitas escolas ficariam com 0 ou 1 aluno pobre: baixo poder para a interação, e o slope por escola fica inestimável.
 - Alternativas: 1 DP, quartil ou tercil inferior, ou os níveis de INSE do INEP.
+- **Níveis do INEP (nota técnica, Tabela 2):** oito níveis por faixas de DP em torno da média nacional; I (até −2 DP) tem 1,75% dos alunos, II (−2 a −1 DP) tem 14,74%. "Pobre" = níveis I e II equivale a 1 DP abaixo da média e pega ~16,5% dos alunos no Brasil. Com θ reestimado na amostra, o corte de 1 DP é análogo, mas relativo à amostra.
 - Robustez: INSE contínuo na interação (INSE × Eleito).
 
 ## 6. Controles
@@ -63,11 +97,15 @@ Nota_ij = γ00 + γ01·Eleito_j + γ02·Conc_j
 - **Raça:** decidir o que fazer com amarelo e "não declarado" (sugestão: manter "não declarado" como categoria própria).
 - **Controles ruins:** defasagem idade-série, reprovação, experiência do diretor etc. podem ser consequência do tipo de gestão. Evitar ou justificar.
 - Nível 2: infraestrutura, tamanho da escola, localização (urbana/rural).
+- **Diretor:** escolaridade e pós-graduação do `GESTOR` do Censo (o SAEB 2019 não pergunta). Raça e sexo do diretor ficam fora: não há razão para confundirem a relação, e só acrescentariam ruído causal.
+- **Deficiência:** o SAEB 2019 não informa deficiência do aluno, e o Censo não cruza no nível do aluno. O possível é a proporção de alunos com deficiência (em especial intelectual) no 5º ano da escola, agregada da `MATRICULA`: controle de composição, fraco, que fica para **robustez**, não para o modelo principal.
+- **Tamanho da escola:** número de alunos (ou de turmas) do 5º ano da escola no próprio SAEB, sem precisar da `MATRICULA`.
+- **Gestão democrática** (`IN_ORGAO_CONSELHO_ESCOLAR`, `IN_ORGAO_GREMIO_ESTUDANTIL`): fora dos controles, por serem prováveis mediadores (`notas/caveats/censo_escolar/2019/escolas.md`, caveat 3).
 
 ## 7. Detalhes do SAEB
 
 - Proficiência em matemática na escala SAEB.
-- Verificar como os pesos amostrais funcionam para o 5º ano público em 2019 (quase censitário, mas há pesos e critérios de participação mínima).
+- Pesos: decidido não usar. No recorte SP municipal, `IN_AMOSTRA = 0` para todos, e `PESO_ALUNO_MT` tem média 1,09: é ajuste de não resposta, não peso amostral (`notas/caveats/saeb/2019/ts_aluno_5ef.md`, caveat 4). Robustez possível com o peso.
 - Filtros: rede municipal, UF = SP, escolas regulares (excluir unidades prisionais e socioeducativas), alunos presentes na prova de matemática.
 
 ## 8. Análise posterior dos efeitos por escola

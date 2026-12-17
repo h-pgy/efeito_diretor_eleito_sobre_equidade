@@ -6,6 +6,7 @@ from src.domain.extracao.data_loader import (
     ColunaAusenteError,
     CsvLoader,
     Filtro,
+    FiltroColunas,
     FiltroValores,
     SaebDispatch,
 )
@@ -18,6 +19,7 @@ __all__ = [
     "ColunaAusenteError",
     "CsvLoader",
     "Filtro",
+    "FiltroColunas",
     "FiltroValores",
     "SaebDispatch",
 ]

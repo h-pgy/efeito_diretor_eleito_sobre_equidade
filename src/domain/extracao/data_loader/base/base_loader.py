@@ -8,7 +8,7 @@ from typing import Any
 
 import pandas as pd
 
-from src.domain.extracao.data_loader.filtros import Filtro
+from src.domain.extracao.data_loader.filtros import Filtro, FiltroColunas
 from src.domain.extracao.data_loader.filtros.exceptions import ColunaAusenteError
 from src.utils.cache import com_cache, hash_arquivo
 from src.utils.data_read import colunas_parquet, iter_parquet, read_parquet
@@ -36,9 +36,14 @@ class BaseLoader(ABC):
     passam ficam na memória. As colunas do filtro são lidas mesmo fora de
     `usecols` e descartadas no fim se não estavam lá.
 
+    Com `filtro_colunas`, só as colunas listadas são lidas do cache (mais as
+    do `filtro`, descartadas no fim). `usecols`, se vier junto, escolhe
+    dentro delas (posições contam a partir das colunas do `filtro_colunas`).
+
     Args:
         path: arquivo de dados brutos.
         filtro: objeto que segue o protocolo `Filtro` (ex.: `FiltroValores`).
+        filtro_colunas: `FiltroColunas` com as colunas a ler. None = todas.
         chunksize: linhas por bloco (na criação do cache e na leitura com filtro).
         **read_kwargs: `usecols` (nomes, posições ou callable), `nrows` e `dtype`.
             Com filtro, `nrows` limita as linhas lidas, antes do filtro.
@@ -48,9 +53,14 @@ class BaseLoader(ABC):
         self,
         path: str | Path,
         filtro: Filtro | None = None,
+        filtro_colunas: FiltroColunas | None = None,
         chunksize: int = CHUNKSIZE_PADRAO,
         **read_kwargs: Any,
     ):
+        if filtro_colunas is not None and not isinstance(filtro_colunas, FiltroColunas):
+            raise TypeError(
+                f"filtro_colunas deve ser FiltroColunas, veio {type(filtro_colunas).__name__}"
+            )
         if filtro is not None and not isinstance(filtro, Filtro):
             raise TypeError(
                 f"filtro deve seguir o protocolo Filtro (atributo `colunas` e "
@@ -66,6 +76,7 @@ class BaseLoader(ABC):
             )
         self.path = Path(path)
         self.filtro = filtro
+        self.filtro_colunas = filtro_colunas
         self.chunksize = chunksize
         self.read_kwargs = read_kwargs
 
@@ -103,7 +114,7 @@ class BaseLoader(ABC):
 
     def _ler_cache(self, caminho: Path) -> pd.DataFrame:
         disponiveis = colunas_parquet(caminho)
-        colunas = self._resolver_usecols(self.read_kwargs.get("usecols"), disponiveis)
+        colunas = self._colunas_a_ler(disponiveis)
         nrows = self.read_kwargs.get("nrows")
 
         if self.filtro is None:
@@ -138,6 +149,16 @@ class BaseLoader(ABC):
             else read_parquet(caminho, columns=leitura, nrows=0)
         )
         return df if colunas is None else df[colunas]
+
+    def _colunas_a_ler(self, disponiveis: list[str]) -> list[str] | None:
+        """Combina `filtro_colunas` e `usecols` nas colunas finais. None = todas."""
+        usecols = self.read_kwargs.get("usecols")
+        if self.filtro_colunas is None:
+            return self._resolver_usecols(usecols, disponiveis)
+        permitidas = self.filtro_colunas.selecionar(disponiveis)
+        if usecols is None:
+            return permitidas
+        return self._resolver_usecols(usecols, permitidas)
 
     @staticmethod
     def _resolver_usecols(usecols: Any, disponiveis: list[str]) -> list[str] | None:

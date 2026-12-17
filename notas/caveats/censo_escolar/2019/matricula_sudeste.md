@@ -30,4 +30,4 @@
 - **O que é:** o `ID_ALUNO` do Censo é um hash do código INEP do aluno, e o SAEB tem um `ID_ALUNO` próprio. Os dois não cruzam.
 - **Evidência:** dicionário do Censo: `ID_ALUNO` é "Código do aluno (ID_INEP)", CHAR de 32 posições. No arquivo, é hexadecimal (ex.: `2CD712F0670B8A5F7CD524895C8D6C09`). No SAEB 2019, é inteiro sequencial (ex.: `34861425`).
 - **Impacto no estudo:** a matrícula só deve cruzar com o SAEB no nível da escola (`CO_ENTIDADE` = `ID_ESCOLA`).
-- **Como tratar:** usar a matrícula só para agregados de escola.
+- **Como tratar:** usar a matrícula só para agregados de escola. Inclui o controle de deficiência: o SAEB 2019 não tem essa informação (`notas/caveats/saeb/2019/ts_aluno_5ef.md`, caveat 6), então ela só poderia entrar como proporção de alunos com deficiência no 5º ano da escola. Decidido: a matrícula fica fora do modelo principal, só para essa robustez.

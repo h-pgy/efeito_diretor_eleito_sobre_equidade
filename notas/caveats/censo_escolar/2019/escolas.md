@@ -23,3 +23,11 @@
 - **Evidência:** nota de rodapé (*) da aba "Tabela de Escola" do dicionário.
 - **Impacto no estudo:** se algum `QT_PROF_*` entrar como controle, o 88888 vira um outlier enorme.
 - **Como tratar:** tratar o 88888 como NA, ou como categoria "extremo", na limpeza.
+
+### 3. Variáveis de gestão democrática não devem entrar como controle
+
+- **Status:** decidido (não usar como controle)
+- **O que é:** `IN_ORGAO_CONSELHO_ESCOLAR`, `IN_ORGAO_GREMIO_ESTUDANTIL` (e, em geral, os `IN_ORGAO_*`) medem órgãos colegiados da escola.
+- **Evidência:** argumento causal, não empírico: a eleição de diretor faz parte do mesmo pacote de gestão democrática. Conselho e grêmio tendem a ser consequência ou mediadores do tratamento, não confundidores.
+- **Impacto no estudo:** controlar por eles absorveria parte do efeito do diretor eleito (controle ruim).
+- **Como tratar:** fora dos controles. Podem servir em análise de mecanismo, separada do modelo principal.

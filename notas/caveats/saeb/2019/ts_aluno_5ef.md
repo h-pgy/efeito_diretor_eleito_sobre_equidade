@@ -33,10 +33,11 @@
 
 ### 4. Parte amostral, pesos e consistência com o Censo
 
-- **Status:** aberto
+- **Status:** decidido para pesos (não usar); aberto para `IN_SITUACAO_CENSO`
 - **O que é:** a base junta a parte censitária e a amostral. `IN_AMOSTRA = 1` em 32.466 alunos. Segundo o Leia-me (seção 7), os pesos (`PESO_ALUNO_MT`) servem à expansão para UF, região e país, e não recebem peso os alunos de escolas que não atingiram o número mínimo de alunos após a consistência com o Censo 2019. `IN_SITUACAO_CENSO = 0` (não consistente com o Censo) em 9.342 alunos.
 - **Impacto no estudo:** decidir se o modelo usa pesos e se exclui alunos da amostra ou não consistentes com o Censo.
-- **Como tratar:** em aberto. Ler o Relatório de Amostragem antes de decidir.
+- **Recorte (SP, municipal):** `IN_AMOSTRA = 0` em todos os 369.166 alunos: nenhum vem da parte amostral. Entre os 319.953 com proficiência em MT, 319.847 têm `PESO_ALUNO_MT`, com média 1,09, mediana 1,06 e máximo 19,6. Os pesos aqui não são amostrais; são ajustes de não resposta para que os totais batam com o Censo (nota técnica do INSE 2019, p. 8, descreve o mesmo para o peso do INSE nas públicas).
+- **Como tratar:** decidido: sem pesos no modelo (dados censitários das públicas; o modelo estima relações dentro da amostra, não totais populacionais). Possível robustez com `PESO_ALUNO_MT`.
 
 ### 5. Não resposta no questionário (insumo do INSE)
 
@@ -44,3 +45,11 @@
 - **O que é:** `IN_PREENCHIMENTO_QUESTIONARIO = 0` em 392.908 alunos (15,2%).
 - **Impacto no estudo:** o θ do INSE replicado sai do questionário; quem não respondeu não tem θ e, portanto, não tem a variável `Pobre`.
 - **Como tratar:** definir tratamento de faltantes; reportar a perda por grupo.
+
+### 6. Não há informação de deficiência do aluno
+
+- **Status:** aberto
+- **O que é:** a tabela não tem nenhuma variável de deficiência, transtorno do espectro autista ou altas habilidades. O Leia-me só cita o atendimento especializado na aplicação, sem variável correspondente.
+- **Evidência:** `python -m src.utils.documentacao buscar saeb 2019 "deficien|necessidade|habilidade|autis" --tabela TS_ALUNO_5EF` não acha nada; Leia-me, p. 8.
+- **Impacto no estudo:** não dá para controlar deficiência (em especial intelectual) no nível do aluno. O Censo tem a informação (`MATRICULA`, `IN_DEF_INTELECTUAL` etc.), mas o `ID_ALUNO` do Censo não cruza com o do SAEB (`notas/caveats/censo_escolar/2019/matricula_sudeste.md`, caveat 3).
+- **Como tratar:** sem controle de deficiência no modelo principal. Em robustez, usar a proporção de alunos com deficiência no 5º ano da escola (agregada da `MATRICULA`) como controle de nível 2.

@@ -49,3 +49,11 @@
 - **O que é:** `IN_PREENCHIMENTO_QUESTIONARIO = 0` em 6.290 linhas (8,5%): a escola está na base, mas as respostas estão vazias.
 - **Impacto no estudo:** controles de diretor ficam ausentes para essas escolas. Não afeta o tratamento, que vem do Censo (caveat 2).
 - **Como tratar:** filtrar ou tratar como faltante, se usarmos variáveis desta tabela.
+
+### 6. Não há escolaridade do diretor
+
+- **Status:** contornado (usar o Censo)
+- **O que é:** o bloco de perfil do questionário (Q001 a Q033) traz cor/raça, tempo como professor e como diretor, horas de trabalho e autoavaliação de preparo, mas nenhuma pergunta de escolaridade ou pós-graduação.
+- **Evidência:** `python -m src.utils.documentacao buscar saeb 2019 "escolaridade|graduação|especializa|mestrado" --tabela TS_DIRETOR` só acha falsos positivos (formação de turmas, formação continuada da escola).
+- **Impacto no estudo:** o controle de escolaridade do diretor tem que vir do Censo, `GESTOR.CSV`: `TP_ESCOLARIDADE`, `IN_ESPECIALIZACAO`, `IN_MESTRADO`, `IN_DOUTORADO`, `IN_POS_NENHUM`.
+- **Como tratar:** tirar do `GESTOR`, da mesma linha de diretor que define o tratamento (assim a regra para escolas com dois diretores vale para os dois).
