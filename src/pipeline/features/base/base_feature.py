@@ -33,7 +33,8 @@ class BaseFeature(ABC):
            exatamente as da entrada, menos `descartadas`, mais `criadas`;
         4. imprime um bloco com as colunas criadas (por papel), as
            descartadas e os NA de cada coluna criada, em alunos e em
-           escolas. `verbose=False` (no construtor ou no dispatch) cala;
+           escolas, e as linhas de `detalhes(saida)`, se a subclasse as
+           definir. `verbose=False` (no construtor ou no dispatch) cala;
            `resumo()` devolve o texto.
 
     `papeis(entrada)` devolve o mapa de papéis da saída a partir do da
@@ -176,8 +177,16 @@ class BaseFeature(ABC):
                 f"NA {coluna:<{largura_nome}}  {fmt_int(na_alunos)} alunos ({fmt_pct(na_alunos, alunos)})"
                 f" · {fmt_int(na_escolas)} escolas ({fmt_pct(na_escolas, escolas)})"
             )
+        extras = self.detalhes(saida)
+        if extras:
+            linhas.append("─" * LARGURA)
+            linhas.extend(extras)
         linhas.append("═" * LARGURA)
         return "\n".join(linhas)
+
+    def detalhes(self, saida: pd.DataFrame) -> list[str]:
+        """Linhas extras do print, próprias da feature (ex.: convergência da TRI). Padrão: nenhuma."""
+        return []
 
     def resumo(self) -> str:
         """O bloco impresso na última chamada (vazio se ainda não rodou)."""

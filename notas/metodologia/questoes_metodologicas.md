@@ -15,6 +15,9 @@ Notas sobre o desenho do estudo: efeito do diretor eleito sobre o desempenho em 
 | `MATRICULA` do Censo entra agregada por escola: total de alunos de todas as etapas (tamanho da escola e denominador das razões por aluno) e média de alunos por turma de 5º ano (2026-12-17; antes ficava fora). Deficiência agregada continua só para robustez | **Adotado** |
 | Tratamento: eleito = eleição + seleção e eleição; concursado = concurso; base indicado = indicação + seleção e indicação; "Outro" sai (questão 3) | **Adotado** |
 | Controles do diretor (do `GESTOR`): `is_graduacao` e `is_pos_graduacao`, com base no diretor sem superior completo; vínculo (`TP_TIPO_CONTRATACAO`) fica fora por depender da forma de acesso | **Adotado** |
+| INSE: θ do GRM (EAP) na amostra final, com `inse` = θ em média 5 e DP 1 na amostra; `nivel_inse` nas faixas do INEP (questões 4 e 5) | **Adotado** |
+| Pobre = níveis I e II (`inse` < 4, 1 DP abaixo da média da amostra); `is_pobre` tem papel `tratamento`, porque entra na interação (questão 5) | **Adotado** (2026-12-17) |
+| Composição da escola: calcular INSE médio e proporção de pobres; qual entra no modelo fica para a modelagem (questão 6) | **Calculadas**, escolha em aberto |
 | Demais pontos abaixo | Em aberto, para revisitar |
 
 ## Modelo de referência
@@ -96,6 +99,7 @@ Fonte: `notas/referencias/indicador_nivel_socioeconomico_saeb_2019_nota_tecnica 
 - Alternativas: 1 DP, quartil ou tercil inferior, ou os níveis de INSE do INEP.
 - **Níveis do INEP (nota técnica, Tabela 2):** oito níveis por faixas de DP em torno da média nacional; I (até −2 DP) tem 1,75% dos alunos, II (−2 a −1 DP) tem 14,74%. "Pobre" = níveis I e II equivale a 1 DP abaixo da média e pega ~16,5% dos alunos no Brasil. Com θ reestimado na amostra, o corte de 1 DP é análogo, mas relativo à amostra.
 - Robustez: INSE contínuo na interação (INSE × Eleito).
+- **Decidido (2026-12-17):** corte padrão em níveis I e II (`inse` < 4), parâmetro `corte` de `PobrezaInse2019`. Na amostra de 2019 (270.997 alunos, 3.878 escolas): 15,98% de pobres, mediana de 8 pobres por escola, 68 escolas (1,75%) sem nenhum e 151 (3,89%) com um só. Níveis: I 2,1%, II 13,8%, III 15,0%, IV 19,6%, V 19,0%, VI 14,3%, VII 13,4%, VIII 2,6%, perto da Tabela 2 do INEP, embora a escala seja relativa à amostra.
 
 ## 6. Controles
 
