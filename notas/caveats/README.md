@@ -32,7 +32,7 @@ As pastas de fonte usam os mesmos nomes de `Fonte` em `src/utils/paths`
 | SAEB | 2019 | TS_ALUNO_5EF | [saeb/2019/ts_aluno_5ef.md](saeb/2019/ts_aluno_5ef.md) | 4 |
 | SAEB | 2019 | TS_DIRETOR | [saeb/2019/ts_diretor.md](saeb/2019/ts_diretor.md) | 2 |
 | Censo Escolar | 2019 | ESCOLAS | [censo_escolar/2019/escolas.md](censo_escolar/2019/escolas.md) | 1 |
-| Censo Escolar | 2019 | GESTOR | [censo_escolar/2019/gestor.md](censo_escolar/2019/gestor.md) | 4 |
+| Censo Escolar | 2019 | GESTOR | [censo_escolar/2019/gestor.md](censo_escolar/2019/gestor.md) | 0 |
 | Censo Escolar | 2019 | MATRICULA_SUDESTE | [censo_escolar/2019/matricula_sudeste.md](censo_escolar/2019/matricula_sudeste.md) | 1 |
 
 ## Modelo de arquivo

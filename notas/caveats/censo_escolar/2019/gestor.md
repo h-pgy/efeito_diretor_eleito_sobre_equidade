@@ -28,11 +28,12 @@
 
 ### 3. Escolas ativas sem diretor declarado
 
-- **Status:** aberto
+- **Status:** tratado em `src/pipeline/merge/ano_2019/base_estudo.py:MergeBaseEstudo2019`: as escolas sem diretor saem na junção com o gestor, e a perda é registrada no `relatorio` do merge (medida em 2026-12-17)
 - **O que é:** há escolas municipais ativas de SP sem nenhuma linha de diretor na tabela.
 - **Evidência:** 1.130 das 12.939 escolas municipais ativas de SP (`ESCOLAS.CSV`, `TP_SITUACAO_FUNCIONAMENTO == 1`) não aparecem em `GESTOR.CSV` com `TP_CARGO_GESTOR == 1`.
 - **Impacto no estudo:** sem tratamento definido, essas escolas saem da amostra. Falta ver quantas estão no SAEB 5º ano (muitas devem ser só de creche ou pré-escola).
 - **Como tratar:** medir a perda no join com o SAEB e reportar.
+- **Perda medida (2026-12-17):** das 4.321 escolas com alunos elegíveis no SAEB, 221 não têm diretor no `GESTOR` (12.194 alunos, 4,1% dos 299.461). Na mesma junção saem também 34 escolas com dois diretores (2.317 alunos, caveat 2) e 188 cujo único diretor tem acesso "Outro" (13.953 alunos, caveat 4).
 
 ### 4. Categorias mistas de acesso ao cargo
 

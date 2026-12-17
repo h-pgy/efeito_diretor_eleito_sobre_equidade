@@ -30,11 +30,15 @@ O `TS_DIRETOR` do SAEB **fica fora do pipeline** (decidido em 2026-12-17): não 
 
 ## Padrão de cada merge (do notebook antigo, com ajustes)
 
+Implementado em `src/pipeline/merge/` (`MergeDispatch(2019).base_estudo(escolas=..., gestor=..., matricula=...)`, que recebe os alunos no `__call__`; `BaseMerge` tem a lógica comum). Cada junção é conferida, impressa e registrada em `merge.relatorio`.
+
+
 - **Tipo da chave igual dos dois lados.** No notebook as chaves viravam `str` e era conferido `str.len() == 8`. Com os loaders atuais, `ID_ESCOLA` e `CO_ENTIDADE` saem do Parquet como inteiros: basta garantir o mesmo dtype dos dois lados.
 - **Lado direito único na chave** antes do merge, e o merge com `validate="m:1"` (aluno × escola), para o pandas falhar se uma escola vier duplicada, em vez de duplicar alunos sem avisar.
 - **`indicator=True`** e reportar a contagem de `_merge` (`both`, `left_only`, `right_only`) antes de filtrar. Toda perda entra no relatório de amostra.
 - Depois de cada merge, checar que `ID_ALUNO` continua único.
-- **Prefixo por fonte** nas colunas que não são chave: `al_` (aluno SAEB), `esc_` (escola Censo), `dir_` (diretor Censo) e, se a matrícula voltar, `mat_`. Evita colisão de nomes como `possui_computador`, que existia em aluno e em escola.
+- **Sem prefixo por fonte** (decidido em 2026-12-17; o notebook antigo usava `al_`, `esc_`, `dir_`). Os mapeamentos de papéis (`mapeamento_colunas.py`) já dão nomes únicos, e o merge levanta `MergeInvalidoError` se duas tabelas trouxerem a mesma coluna. Assim os mapas continuam valendo depois do merge, e `merge.papeis` dá a união deles.
+- **Sem conversão de tipo** no fim (o notebook fazia `astype(int)`): há NA legítimo nos itens do INSE e em `qt_desktop_aluno`.
 - Filtrar `both` só depois de registrar as perdas.
 
 ## Perdas esperadas (registrar cada uma)
@@ -44,8 +48,11 @@ O `TS_DIRETOR` do SAEB **fica fora do pipeline** (decidido em 2026-12-17): não 
 | Aluno sem proficiência | `IN_PROFICIENCIA_MT == 0` | `ts_aluno_5ef.md`, caveat 2 |
 | Aluno → escola | Escola mascarada (código começa com 6), que não existe no Censo: 14.779 alunos em 268 escolas no recorte SP municipal | `ts_aluno_5ef.md`, caveat 3 |
 | Aluno → escola | Escola fora dos critérios de elegibilidade: 12 escolas e 272 alunos em 2019, todas em localização diferenciada | `escolas.md`, caveat 4 |
-| Escola → diretor | Escola ativa sem diretor declarado no Censo | `gestor.md`, caveat 3 |
-| Escola → diretor | Escola com dois diretores (105 no recorte, descartadas) | `gestor.md`, caveat 2 |
+| Escola → diretor | Escola ativa sem diretor declarado no Censo: 221 escolas, 12.194 alunos | `gestor.md`, caveat 3 |
+| Escola → diretor | Escola com dois diretores (105 no recorte, descartadas): 34 escolas, 2.317 alunos | `gestor.md`, caveat 2 |
+| Escola → diretor | Único diretor com acesso "Outro" (código 7): 188 escolas, 13.953 alunos | `gestor.md`, caveat 4 |
+
+Resultado em 2019 (`MergeBaseEstudo2019`, 2026-12-17): 299.727 alunos em 4.333 escolas entram; 266 alunos (12 escolas) saem nas escolas, 28.464 (443 escolas, 9,5%) no gestor e nenhum na matrícula. A base fica com 270.997 alunos em 3.878 escolas e 33 colunas. A junção com o gestor é a maior perda da amostra.
 
 No notebook antigo (nacional), 12,9% dos diretores do SAEB não acharam escola no Censo. É o mesmo efeito do mascaramento.
 

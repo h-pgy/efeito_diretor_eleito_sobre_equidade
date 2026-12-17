@@ -10,7 +10,7 @@ Decidido em 2026-12-17. Cada etapa recebe um `DataFrame` e devolve um `DataFrame
    - `ESCOLAS`: localização; 88888 → NA nos quantitativos.
    - `MATRICULA`: **agregação** por escola (`TipoTratamento.AGREGACAO`): total de alunos (todas as etapas) e média de alunos por turma de 5º ano. A agregação é a única forma de tratamento que muda as linhas.
    - A saída sai com as colunas em snake_case minúsculo (`ID_ESCOLA` → `id_escola`).
-   - Por que antes do merge: o resultado é o mesmo, mas os códigos mudam entre 2019 e 2023, e aqui o tratamento ainda tem o dispatch por fonte e ano. Depois do merge as colunas estão misturadas e com prefixo.
+   - Por que antes do merge: o resultado é o mesmo, mas os códigos mudam entre 2019 e 2023, e aqui o tratamento ainda tem o dispatch por fonte e ano. Depois do merge as colunas das fontes estão misturadas.
 4. **Merge** (alunos + escolas + gestor), roteiro em `merges.md`. **Dispatch só por ano** (não por fonte, porque junta fontes): uma classe por ano, que recebe as tabelas de escola e de gestor no construtor e os alunos no `__call__`, e guarda o relatório de perdas.
 5. **Features da amostra final**, depois do merge, porque dependem de quem ficou:
    - θ do INSE por TRI (`mirt`): estimado sobre a amostra do estudo. Antes do merge entrariam alunos que saem depois (escolas mascaradas, fora da elegibilidade, sem diretor ou com dois), e a referência da escala mudaria.
