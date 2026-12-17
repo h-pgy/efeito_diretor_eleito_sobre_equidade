@@ -16,7 +16,7 @@ Decidido em 2026-12-17. Cada etapa recebe um `DataFrame` e devolve um `DataFrame
    - θ do INSE por TRI (`mirt`): estimado sobre a amostra do estudo. Antes do merge entrariam alunos que saem depois (escolas mascaradas, fora da elegibilidade, sem diretor ou com dois), e a referência da escala mudaria.
    - Corte de pobreza (vem do θ).
    - Composição da escola: INSE médio ou proporção de pobres (Mundlak).
-   - Razões que juntam tabelas de escola: desktops e profissionais de apoio pedagógico (`QT_PROF_PEDAGOGIA`) por aluno (`ESCOLAS` ÷ `n_alunos` da `MATRICULA`). Não dependem da amostra, mas só existem depois que as tabelas se juntam. Calcular no nível da escola, antes de repetir o valor em cada aluno.
+   - Razões que juntam tabelas de escola: desktops e profissionais de apoio pedagógico (`QT_PROF_PEDAGOGIA`) por aluno (`ESCOLAS` ÷ `n_alunos` da `MATRICULA`). Não dependem da amostra, mas só existem depois que as tabelas se juntam. Calcular no nível da escola, antes de repetir o valor em cada aluno. Implementado em `features/ano_2019/razoes_por_aluno.py` (`desktops_por_aluno`, `prof_pedagogia_por_aluno`); os absolutos saem da base, e o NA do 88888 vira razão NA, com o descarte decidido na modelagem.
 6. **Modelos:** OLS, depois o multinível com slope aleatório para `Pobre`.
 
 ## Tamanho da escola

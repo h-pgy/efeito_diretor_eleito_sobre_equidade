@@ -22,7 +22,7 @@ class AgregacaoMatriculaCenso2019(BaseTratamento):
 
     - `n_alunos`: alunos distintos (`ID_ALUNO`) da escola, em todas as
       etapas. É o tamanho da escola e o denominador das razões por aluno
-      (desktops, coordenadores), calculadas depois do merge, com a
+      (desktops, apoio pedagógico), calculadas depois do merge, com a
       `ESCOLAS`. Um aluno pode ter mais de uma matrícula de escolarização na
       mesma escola (caveat 2 de `matricula_sudeste.md`), então conta-se
       aluno, não matrícula.
