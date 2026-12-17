@@ -19,18 +19,18 @@ Questões metodológicas e decisões pendentes estão em `notas/metodologia/ques
 - **`src/`** tem três tipos de serviço:
   - `integrations/`: integrações externas (download dos microdados etc.), para tornar a obtenção dos dados replicável. Ainda não implementado.
   - `utils/`: utilitários de uso geral.
-  - `domain/`: o pipeline de dados propriamente dito.
-- **`domain/`** é organizado em módulos agrupadores por etapa (por exemplo, numa lógica de ETL: extratores, transformadores, modelos). Cada etapa concreta é um submódulo: limpeza do Censo, limpeza do SAEB, join, estimação do INSE etc. A estrutura dos agrupadores ainda está em discussão.
+  - `pipeline/`: o pipeline de dados propriamente dito.
+- **`pipeline/`** é organizado em módulos agrupadores por etapa: `extracao/` (loaders), `tratamento/` (primeiro `filtro/`, depois tratamento das variáveis), depois feature engineering e modelos. Cada etapa concreta é um submódulo. `pipeline/base/` guarda o que é comum a todas as etapas (`BaseDispatch`).
 - **Contrato dos submódulos:** cada um implementa uma classe com `__call__` que recebe um `DataFrame` e retorna um `DataFrame`. A exceção é a etapa final de modelagem, mas os resultados do modelo também são guardados em `DataFrame` para manter o padrão. O objetivo é encadear tudo depois como um pipeline.
 - **Padrão dispatch por fonte e ano:** toda etapa que depende da fonte (SAEB, Censo) e do ano (2019, 2023) segue a estrutura do `data_loader`. Isso vale para loaders, limpeza e as próximas etapas.
   - Dentro de cada etapa há um pacote por fonte (`saeb/`, `censo/`) e, dentro dele, um subpacote por ano (`ano_2019/`, `ano_2023/`). Python não aceita módulo que começa com número, por isso o prefixo `ano_`. Os dois anos são sempre criados, mesmo vazios.
   - Cada classe concreta fica no seu ano (ex.: `saeb/ano_2019/alunos.py` → `AlunosSaeb2019`).
-  - Cada fonte tem um `dispatch.py` com uma subclasse de `BaseDispatch`. Ela funciona como factory: é inicializada com o ano, define `FONTE`, `ANOS` e um registro `{ano: classe}` por tabela, e tem um método por tabela (ex.: `alunos()`) que chama `self._resolve` e devolve a classe certa do ano. Os nomes dos métodos são iguais entre os anos.
+  - Cada fonte tem um `dispatch.py` com uma subclasse de `BaseDispatch[T]` (`src/pipeline/base/`, genérica no que devolve: loader, orquestrador de filtros...). Ela funciona como factory: é inicializada com o ano, define `FONTE`, `ETAPA` ("loader", "filtros"), `ANOS` e um registro `{ano: classe}` por tabela, e tem um método por tabela (ex.: `alunos()`) que chama `self._resolve` e devolve a classe certa do ano. Os nomes dos métodos são iguais entre os anos.
   - Uso: `SaebDispatch(2019).alunos()` devolve o loader de alunos de 2019. Ano não suportado dá `ValueError`; ano suportado sem implementação dá `NotImplementedError`.
   - Para suportar um ano novo numa tabela, cria-se a classe em `ano_XXXX/` e acrescenta-se uma linha no registro do dispatch.
-  - Referência: `src/domain/extracao/data_loader/` (`base/base_dispatch.py` e `saeb/`).
+  - Referência: `src/pipeline/base/base_dispatch.py` e `src/pipeline/extracao/data_loader/saeb/`.
 - **Organização do `data_loader`:**
-  - `base/`: só as classes base abstratas (`base_loader.py` → `BaseLoader`, `base_dispatch.py` → `BaseDispatch`).
+  - `base/`: só a classe base abstrata dos loaders (`base_loader.py` → `BaseLoader`).
   - `concrete_loader/`: loaders concretos por formato de arquivo, que herdam das bases (`csv_loader.py` → `CsvLoader`).
   - `filtros/`: o protocolo `Filtro`, a `BaseFiltro` e os filtros concretos, um por arquivo, mais o `exceptions.py`.
   - `saeb/`, `censo/`: os loaders de cada fonte e ano, que herdam de `concrete_loader/`.
@@ -38,6 +38,11 @@ Questões metodológicas e decisões pendentes estão em `notas/metodologia/ques
   - `COLUNAS` são as colunas lidas por padrão (viram um `FiltroColunas`). A lista fica em `<fonte>/ano_XXXX/colunas.py`, fora do arquivo do loader, para que mudá-la não mude o hash do cache. Na chamada, `filtro_colunas=FiltroColunas([...])` troca a lista e `todas_colunas=True` lê tudo.
   - Todo loader aceita `filtro=`, um objeto que segue o protocolo `Filtro` (`filtros/filtro.py`). Com filtro, o `BaseLoader` lê em blocos (`chunksize`) e aplica o filtro em cada bloco.
   - Filtro novo: criar um arquivo em `filtros/` com uma subclasse de `BaseFiltro`, definir `colunas`, implementar `mascara(df)` e exportá-la no `__init__.py`. A validação de colunas e da máscara vem pronta. O caso comum é `FiltroValores({"CO_UF": [35], "TP_DEPENDENCIA": [3]})`.
+- **Filtros do tratamento** (`src/pipeline/tratamento/filtro/`), padrão command:
+  - `base/`: `BaseFiltroTratamento` (o comando) e `OrquestradorFiltros` (quem executa). Não confundir com os filtros de leitura do `data_loader/filtros/`.
+  - Filtro novo: subclasse de `BaseFiltroTratamento` que define `colunas`, `descricao` e implementa `aplicar(df) -> df`. O `__call__` valida as colunas e garante que a saída é só um recorte de linhas (mesmas colunas, nenhuma linha nova); criar ou alterar variável é do tratamento de variáveis, não de filtro.
+  - Cada tabela de cada fonte e ano tem um orquestrador em `<fonte>/ano_XXXX/<tabela>.py` (ex.: `FiltrosAlunosSaeb2019`) que registra os filtros em `FILTROS`, uma tupla: a ordem dela é a ordem de execução. Depois da chamada, `orquestrador.relatorio` dá as linhas antes/depois de cada filtro (fluxo da amostra).
+  - Dispatch: `SaebFiltrosDispatch(2019).alunos()` devolve o orquestrador, como nos loaders.
 - **Cache dos loaders** (`src/utils/cache/`, usado pelo `BaseLoader`):
   - Na primeira leitura, a tabela inteira (sem filtro nem `usecols`) vira Parquet em `data/cache/<ano>/<fonte>/<tabela>__<hash>.parquet`. Toda leitura, inclusive a primeira, sai do Parquet; `filtro`, `usecols`, `nrows` e `dtype` são aplicados nessa leitura.
   - O `<hash>` é do arquivo `.py` da classe concreta do loader: mudou esse arquivo, o cache antigo é apagado e refeito sozinho. O cache não é versionado.

@@ -10,7 +10,7 @@
 
 ### 1. Arquivo grande: leitura inteira tem pico de ~44 GB de RAM
 
-- **Status:** tratado em `src/domain/extracao/data_loader/base/base_loader.py:BaseLoader` (argumento `filtro`, leitura em blocos)
+- **Status:** tratado em `src/pipeline/extracao/data_loader/base/base_loader.py:BaseLoader` (argumento `filtro`, leitura em blocos)
 - **O que é:** o arquivo do Sudeste tem ~4,9 GB em disco e 19.785.845 linhas.
 - **Evidência:** a leitura inteira, sem filtro, levou 90 s. O DataFrame ocupa 16,9 GB, e o processo chegou a 43,9 GB de RSS (`/usr/bin/time -v`, máquina de 64 GB). Com `FiltroValores({"CO_UF": [35], "TP_DEPENDENCIA": [3]})`, a leitura leva ~35 s e o resultado ocupa 3,7 GB.
 - **Impacto no estudo:** cabe numa máquina de 64 GB, mas deixa pouca folga para o resto do notebook.
