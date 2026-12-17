@@ -4,6 +4,7 @@ from typing import Any
 
 from src.pipeline.base import BaseDispatch
 from src.pipeline.tratamento.variaveis.base import BaseTratamento
+from src.pipeline.tratamento.variaveis.saeb.ano_2019 import TratamentoAlunosSaeb2019
 
 
 class SaebTratamentoDispatch(BaseDispatch[BaseTratamento]):
@@ -25,7 +26,9 @@ class SaebTratamentoDispatch(BaseDispatch[BaseTratamento]):
     ETAPA = "tratamento"
     ANOS = (2019, 2023)
 
-    _ALUNOS: dict[int, type[BaseTratamento]] = {}
+    _ALUNOS: dict[int, type[BaseTratamento]] = {
+        2019: TratamentoAlunosSaeb2019,
+    }
 
     def alunos(self, **kwargs: Any) -> BaseTratamento:
         """Tratamento das variáveis dos alunos (`TS_ALUNO_5EF`)."""

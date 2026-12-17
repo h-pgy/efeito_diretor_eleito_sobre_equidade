@@ -57,8 +57,8 @@
 
 ### 7. "Não sei" na escolaridade dos pais e respostas "*"
 
-- **Status:** tratado em `FiltroItensInse` (contam como resposta não válida)
+- **Status:** tratado em `FiltroItensInse` (contam como resposta não válida); na raça, `*` vira `is_raca_nao_declarada` em `TratamentoAlunosSaeb2019`; nos itens do INSE, `*` e o `F` dos pais viram NA em `TratamentoAlunosSaeb2019`
 - **O que é:** nos itens do questionário, além do `"."` (lido como NA), aparece `"*"`, que não é categoria de resposta no dicionário (provavelmente marcação dupla ou inválida; o Leia-me 2019 não explica). Na escolaridade da mãe (`TX_RESP_Q004`) e do pai (`TX_RESP_Q005`), a opção `F` é "Não sei", e o INEP a trata como faltante no INSE.
 - **Evidência (recorte SP municipal, 369.166 alunos):** `TX_RESP_Q004` = `F` em 165.828 alunos e `*` em 7.144; `TX_RESP_Q009A` = `*` em 7.353; `TX_RESP_Q002` (raça) = `*` em 3.416.
-- **Impacto no estudo:** o "Não sei" é a resposta mais comum sobre a mãe. Conta contra o mínimo de 8 itens válidos e vira faltante na estimação do INSE. Na raça, `*` precisa de decisão no tratamento de variáveis.
+- **Impacto no estudo:** o "Não sei" é a resposta mais comum sobre a mãe. Conta contra o mínimo de 8 itens válidos e vira faltante na estimação do INSE. Na raça, `*` conta como não declarada (junto com F e NA).
 - **Como tratar:** `*` é faltante em todos os itens; `F` é faltante só em `Q004` e `Q005` (lista em `ITENS_INSE_NAO_SEI`, `src/pipeline/extracao/data_loader/saeb/ano_2019/colunas.py`).

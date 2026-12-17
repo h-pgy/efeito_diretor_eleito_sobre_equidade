@@ -4,7 +4,7 @@ Este projeto testa, com modelo multinível (aluno no nível 1, escola no nível 
 
 ## O projeto
 
-O SAEB (notas e questionários dos alunos) é cruzado com o Censo Escolar, que traz a forma de ingresso do diretor: eleito (tratamento), concursado (controle) ou indicado (base). O Y é a proficiência em matemática. A pobreza vem de um corte no θ de uma réplica do INSE, estimada por TRI (`mirt` via rpy2) sobre a amostra do estudo. Os controles incluem raça (preto/pardo, indígena; base: branco). A primeira etapa é a regressão linear múltipla; depois vem o multinível com slope aleatório para `Pobre`.
+O SAEB (notas e questionários dos alunos) é cruzado com o Censo Escolar, que traz a forma de ingresso do diretor: eleito (tratamento), concursado (controle) ou indicado (base). O Y é a proficiência em matemática. A pobreza vem de um corte no θ de uma réplica do INSE, estimada por TRI (`mirt` via rpy2) sobre a amostra do estudo. Os controles incluem raça (preto/pardo/indígena numa dummy só e não declarada noutra; base: branco ou amarelo). A primeira etapa é a regressão linear múltipla; depois vem o multinível com slope aleatório para `Pobre`.
 
 Questões metodológicas e decisões pendentes estão em `notas/metodologia/questoes_metodologicas.md`. A ordem das etapas (filtros → tratamento de variáveis → merge → features da amostra final → modelos) e o porquê estão em `notas/metodologia/ordem_pipeline.md`.
 
@@ -48,6 +48,7 @@ Questões metodológicas e decisões pendentes estão em `notas/metodologia/ques
   - Só recodificações que não dependem da amostra final. O que depende dela (θ do INSE, corte de pobreza, composição da escola) vem depois do merge (`notas/metodologia/ordem_pipeline.md`).
   - Uma subclasse de `BaseTratamento` (`variaveis/base/`) por tabela, fonte e ano, em `<fonte>/ano_XXXX/<tabela>.py` (ex.: `TratamentoGestorCenso2019`). Ela define `colunas` e `descricao` e implementa `tratar(df) -> df` com os nomes originais dos microdados.
   - O `__call__` valida as colunas, chama `tratar` numa cópia, garante que as linhas são as mesmas (tratamento não tira linha: isso é de filtro) e **padroniza os nomes das colunas em snake_case minúsculo**. Da saída do tratamento em diante, os nomes são minúsculos (`ID_ESCOLA` → `id_escola`).
+  - **Papéis das colunas:** cada coluna da saída tem um papel (`Papel`, `variaveis/base/papel.py`): `chave`, `y`, `tratamento`, `controle` ou `inse`. O mapa fica em `<fonte>/ano_XXXX/papeis.py`, um dicionário `{Papel: colunas}` por tabela, com os nomes já em snake_case (ex.: `saeb/ano_2019/papeis.py` → `ALUNOS`). É a mesma ideia do `colunas.py` dos loaders, e serve para recuperar as colunas depois (`ALUNOS[Papel.INSE]`). A subclasse aponta para ele em `papeis` e declara `UNIDADE`. O `__call__` levanta `PapeisInvalidosError` se a saída tiver coluna sem papel, coluna com dois papéis ou papel apontando para coluna que não saiu: o que não tem papel é descartado no `tratar`. Ao terminar, imprime o mapa (`verbose=False` cala; `resumo()` devolve o texto).
   - Dispatch: `CensoTratamentoDispatch(2019).gestor()`, como nos filtros.
 - **Nomes de coluna:** `src/utils/nomes_colunas/` tem `snake_case(nome)` e `padronizar_colunas(df)`. A segunda levanta `ColunasDuplicadasError` se dois nomes virarem o mesmo.
 - **Merge:** junta fontes, então tem **dispatch só por ano**, não por fonte.

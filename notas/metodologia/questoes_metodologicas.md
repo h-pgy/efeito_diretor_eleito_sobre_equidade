@@ -10,6 +10,8 @@ Notas sobre o desenho do estudo: efeito do diretor eleito sobre o desempenho em 
 | Etapa atual: regressão linear múltipla (OLS) antes do multinível | **Em andamento** |
 | Sem pesos amostrais (5º ano público é censitário; pesos são ajuste de não resposta) | **Adotado** |
 | Controles do diretor vêm do Censo (`GESTOR`), não do SAEB; raça e sexo do diretor ficam fora | **Adotado** |
+| Raça do aluno: uma dummy preto/pardo/indígena (base: branco ou amarelo) e uma dummy de não declarada ("Não quero declarar", `*` ou NA) | **Adotado** |
+| Itens do INSE recodificados exatamente como no Anexo da nota técnica do INEP (questão 4) | **Adotado** |
 | `MATRICULA` do Censo fora do modelo principal (deficiência agregada fica para robustez; tamanho da escola vem do SAEB) | **Adotado** |
 | Demais pontos abaixo | Em aberto, para revisitar |
 
@@ -21,7 +23,7 @@ Nota_ij = γ00 + γ01·Eleito_j + γ02·Conc_j
         + controles + u0j + u1j·Pobre_ij + e_ij
 ```
 
-- Base do tratamento: diretor indicado. Base de raça: aluno branco.
+- Base do tratamento: diretor indicado. Base de raça: aluno branco ou amarelo.
 - Parâmetro de interesse: γ11 (pobre × eleito).
 - A interação de interesse é **pobre × eleito**. Se concursado entra como controle, também entra **pobre × concursado**, para que as duas interações sejam comparadas com a mesma base.
 
@@ -82,7 +84,7 @@ Fonte: `notas/referencias/indicador_nivel_socioeconomico_saeb_2019_nota_tecnica 
 - **Ficaram fora do INSE** itens socioeconômicos do questionário: `Q007` (faxina), `Q008A`–`C` (rua pavimentada, água, iluminação), `Q009B` (tablet), `Q010A` (TV a cabo), `Q010C` (quarto só seu).
 - **Aluno válido:** pelo menos 8 respostas válidas entre os 15 itens (critério do INEP para receber peso do INSE). É diferente de `IN_PREENCHIMENTO_QUESTIONARIO`; usar como critério para quem recebe θ.
 - **Pesos:** o INEP usou pesos próprios do INSE, que não estão no microdado do aluno. Nas públicas, servem só para compensar perdas; os pesos de proficiência (`PESO_ALUNO_MT`) são outra coisa.
-- **A decidir:** replicar exatamente essa recodificação (recomendado, para comparar com o INSE da escola) ou usar as categorias originais.
+- **Recodificação (ADOTADO):** replicada exatamente como no Anexo da nota técnica (Tabela 1 e notas), com os mesmos códigos do INEP, inclusive o início em 0 ou 1 de cada item. Feita no tratamento de variáveis (`TratamentoAlunosSaeb2019`; mapa em `src/pipeline/tratamento/variaveis/saeb/ano_2019/recodificacao_inse.py`), que gera as colunas `inse_<item>` (Int8 nullable). `*`, NA e o "Não sei" dos pais viram NA, com a mesma regra de resposta válida do `FiltroItensInse`.
 
 ## 5. Ponto de corte de pobreza
 
@@ -94,7 +96,7 @@ Fonte: `notas/referencias/indicador_nivel_socioeconomico_saeb_2019_nota_tecnica 
 ## 6. Controles
 
 - **Composição da escola:** INSE médio ou proporção de pobres da escola. Separa o efeito individual de ser pobre do efeito de estar numa escola pobre (decomposição de Mundlak).
-- **Raça:** decidir o que fazer com amarelo e "não declarado" (sugestão: manter "não declarado" como categoria própria).
+- **Raça (ADOTADO):** `is_preto_pardo_indigena` (preta, parda ou indígena) contra a base branca ou amarela. "Não quero declarar" (11,3% da amostra filtrada de 2019), `*` (1,1%) e NA (1,1%) viram `is_raca_nao_declarada`, uma categoria própria, para não saírem da amostra nem se misturarem à base (`TratamentoAlunosSaeb2019`).
 - **Controles ruins:** defasagem idade-série, reprovação, experiência do diretor etc. podem ser consequência do tipo de gestão. Evitar ou justificar.
 - Nível 2: infraestrutura, tamanho da escola, localização (urbana/rural).
 - **Diretor:** escolaridade e pós-graduação do `GESTOR` do Censo (o SAEB 2019 não pergunta). Raça e sexo do diretor ficam fora: não há razão para confundirem a relação, e só acrescentariam ruído causal.
