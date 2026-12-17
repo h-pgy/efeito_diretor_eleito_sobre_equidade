@@ -8,6 +8,31 @@ Critérios de escolha: `notas/metodologia/questoes_metodologicas.md` e os
 caveats de cada tabela.
 """
 
+# Os 15 itens do INSE 2019 (nota técnica do INEP, Quadro 1), com os nomes do
+# CSV do 5º ano. Usados pelo loader, pelo filtro de itens válidos e, depois,
+# pela estimação do INSE.
+ITENS_INSE: tuple[str, ...] = (
+    "TX_RESP_Q004",  # escolaridade da mãe
+    "TX_RESP_Q005",  # escolaridade do pai
+    "TX_RESP_Q009A",  # geladeira
+    "TX_RESP_Q009C",  # computador
+    "TX_RESP_Q009D",  # quartos
+    "TX_RESP_Q009E",  # televisão
+    "TX_RESP_Q009F",  # banheiro
+    "TX_RESP_Q009G",  # carro
+    "TX_RESP_Q010B",  # wi-fi
+    "TX_RESP_Q010D",  # mesa para estudar
+    "TX_RESP_Q010E",  # garagem
+    "TX_RESP_Q010F",  # micro-ondas
+    "TX_RESP_Q010G",  # aspirador
+    "TX_RESP_Q010H",  # máquina de lavar
+    "TX_RESP_Q010I",  # freezer
+)
+
+# Itens do INSE em que "F" ("Não sei") não é resposta válida (o INEP trata
+# como faltante).
+ITENS_INSE_NAO_SEI: tuple[str, ...] = ("TX_RESP_Q004", "TX_RESP_Q005")
+
 ALUNOS: tuple[str, ...] = (
     # Chaves
     "ID_ALUNO",
@@ -29,21 +54,7 @@ ALUNOS: tuple[str, ...] = (
     "IN_AMOSTRA",  # só para documentar (0 em todo o recorte SP municipal)
     # Raça
     "TX_RESP_Q002",
-    # Questionário e os 15 itens do INSE 2019 (nota técnica do INEP, Quadro 1)
+    # Questionário e os 15 itens do INSE
     "IN_PREENCHIMENTO_QUESTIONARIO",
-    "TX_RESP_Q004",  # escolaridade da mãe
-    "TX_RESP_Q005",  # escolaridade do pai
-    "TX_RESP_Q009A",  # geladeira
-    "TX_RESP_Q009C",  # computador
-    "TX_RESP_Q009D",  # quartos
-    "TX_RESP_Q009E",  # televisão
-    "TX_RESP_Q009F",  # banheiro
-    "TX_RESP_Q009G",  # carro
-    "TX_RESP_Q010B",  # wi-fi
-    "TX_RESP_Q010D",  # mesa para estudar
-    "TX_RESP_Q010E",  # garagem
-    "TX_RESP_Q010F",  # micro-ondas
-    "TX_RESP_Q010G",  # aspirador
-    "TX_RESP_Q010H",  # máquina de lavar
-    "TX_RESP_Q010I",  # freezer
+    *ITENS_INSE,
 )

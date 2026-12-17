@@ -16,20 +16,21 @@
 
 ### 2. Alunos sem proficiência
 
-- **Status:** aberto
+- **Status:** tratado em `FiltroFezProvaMT` (`src/pipeline/tratamento/filtro/saeb/ano_2019/filtros/`); falta checar se a perda se concentra em pobres
 - **O que é:** 385.744 alunos (14,9%) têm `IN_PROFICIENCIA_MT = 0` e `PROFICIENCIA_MT_SAEB` vazio. Todos os que têm `IN_PROFICIENCIA_MT = 1` têm nota. Ausentes na prova de MT: 378.041 (`IN_PRESENCA_MT = 0`).
 - **Recorte (SP, municipal):** 369.166 alunos, 319.953 com proficiência em MT.
 - **Impacto no estudo:** o Y é a proficiência em MT; quem não tem nota sai da amostra.
-- **Como tratar:** filtrar `IN_PROFICIENCIA_MT == 1`. Reportar a perda e checar se ela se concentra em alunos pobres.
+- **Flags que não batem:** no recorte, 265 alunos têm `IN_PROFICIENCIA_MT = 1` (com nota) e `IN_PREENCHIMENTO_MT = 0` ("prova não preenchida"). A flag de proficiência considera itens de LP e MT ("no mínimo três itens respondidos no caderno de LP e MT", dicionário), o que pode explicar a diferença.
+- **Como tratar:** exigir `IN_PRESENCA_MT == 1`, `IN_PREENCHIMENTO_MT == 1` e `IN_PROFICIENCIA_MT == 1` (as três), o que tira também os 265 incoerentes: ficam 319.688 alunos no recorte. Reportar a perda e checar se ela se concentra em alunos pobres.
 
 ### 3. Códigos de escola e município mascarados (começam com 6)
 
-- **Status:** aberto
+- **Status:** tratado em `FiltroEscolaIdentificada`; falta comparar as escolas mascaradas com as demais
 - **O que é:** escolas que não cumpriram os critérios de divulgação ou que só participaram da parte amostral têm códigos fictícios (começam com "6"). O código é o mesmo em todas as bases do SAEB 2019, mas não existe no Censo.
 - **Evidência:** nota de rodapé 1 da aba no dicionário; Leia-me, seção 6. 211.295 alunos com escola mascarada.
 - **Recorte (SP, municipal):** 14.779 alunos em 268 escolas mascaradas.
 - **Impacto no estudo:** esses alunos cruzam com `TS_DIRETOR`, mas não com o Censo. Saem da amostra quando o tratamento vier do Censo.
-- **Como tratar:** reportar a perda; ver se as escolas mascaradas diferem das demais (ex.: tamanho, já que o mascaramento depende de taxa de participação).
+- **Como tratar:** filtrar antes do INSE (o θ é estimado só na amostra final), não no merge; reportar a perda; ver se as escolas mascaradas diferem das demais (ex.: tamanho, já que o mascaramento depende de taxa de participação).
 
 ### 4. Parte amostral, pesos e consistência com o Censo
 
@@ -41,7 +42,7 @@
 
 ### 5. Não resposta no questionário (insumo do INSE)
 
-- **Status:** aberto (ver questão 4 de `notas/metodologia/questoes_metodologicas.md`)
+- **Status:** tratado em `FiltroPreencheuQuestionario` e `FiltroItensInse` (mínimo de 8 respostas válidas nos 15 itens do INSE, critério do INEP); falta reportar a perda por grupo
 - **O que é:** `IN_PREENCHIMENTO_QUESTIONARIO = 0` em 392.908 alunos (15,2%).
 - **Impacto no estudo:** o θ do INSE replicado sai do questionário; quem não respondeu não tem θ e, portanto, não tem a variável `Pobre`.
 - **Como tratar:** definir tratamento de faltantes; reportar a perda por grupo.
@@ -53,3 +54,11 @@
 - **Evidência:** `python -m src.utils.documentacao buscar saeb 2019 "deficien|necessidade|habilidade|autis" --tabela TS_ALUNO_5EF` não acha nada; Leia-me, p. 8.
 - **Impacto no estudo:** não dá para controlar deficiência (em especial intelectual) no nível do aluno. O Censo tem a informação (`MATRICULA`, `IN_DEF_INTELECTUAL` etc.), mas o `ID_ALUNO` do Censo não cruza com o do SAEB (`notas/caveats/censo_escolar/2019/matricula_sudeste.md`, caveat 3).
 - **Como tratar:** sem controle de deficiência no modelo principal. Em robustez, usar a proporção de alunos com deficiência no 5º ano da escola (agregada da `MATRICULA`) como controle de nível 2.
+
+### 7. "Não sei" na escolaridade dos pais e respostas "*"
+
+- **Status:** tratado em `FiltroItensInse` (contam como resposta não válida)
+- **O que é:** nos itens do questionário, além do `"."` (lido como NA), aparece `"*"`, que não é categoria de resposta no dicionário (provavelmente marcação dupla ou inválida; o Leia-me 2019 não explica). Na escolaridade da mãe (`TX_RESP_Q004`) e do pai (`TX_RESP_Q005`), a opção `F` é "Não sei", e o INEP a trata como faltante no INSE.
+- **Evidência (recorte SP municipal, 369.166 alunos):** `TX_RESP_Q004` = `F` em 165.828 alunos e `*` em 7.144; `TX_RESP_Q009A` = `*` em 7.353; `TX_RESP_Q002` (raça) = `*` em 3.416.
+- **Impacto no estudo:** o "Não sei" é a resposta mais comum sobre a mãe. Conta contra o mínimo de 8 itens válidos e vira faltante na estimação do INSE. Na raça, `*` precisa de decisão no tratamento de variáveis.
+- **Como tratar:** `*` é faltante em todos os itens; `F` é faltante só em `Q004` e `Q005` (lista em `ITENS_INSE_NAO_SEI`, `src/pipeline/extracao/data_loader/saeb/ano_2019/colunas.py`).
