@@ -19,12 +19,12 @@ A base é o aluno do SAEB; tudo o mais é tabela de escola (uma linha por `CO_EN
 
 1. **SAEB alunos** (`TS_ALUNO_5EF`), já limpo: SP, municipal, com `IN_PROFICIENCIA_MT == 1`. Uma linha por `ID_ALUNO`.
 2. **+ Censo escolas** (`ESCOLAS`), já filtrado para as escolas elegíveis (municipal de SP, ativa, regular, oferece anos iniciais, fora de unidade prisional ou socioeducativa). Funciona como filtro de elegibilidade: aluno de escola fora dessa lista sai.
-3. **+ Censo gestor** (`GESTOR`), reduzido a **uma linha por escola**: só `TP_CARGO_GESTOR == 1`, com a regra para escolas com dois diretores já aplicada (caveat 2 de `gestor.md`). Traz o tratamento (`TP_TIPO_ACESSO_CARGO`) e a escolaridade do diretor.
+3. **+ Censo gestor** (`GESTOR`), reduzido a **uma linha por escola**: sai de `CensoFiltrosDispatch(2019).gestor()`: só `TP_CARGO_GESTOR == 1`, com forma de acesso informada, e as escolas com dois diretores descartadas (caveat 2 de `gestor.md`). Traz o tratamento (`TP_TIPO_ACESSO_CARGO`) e a escolaridade do diretor.
 4. **Tamanho da escola** sai do próprio SAEB: número de alunos (ou de turmas, `ID_TURMA`) do 5º ano por escola, calculado antes ou depois dos merges.
 
 A `MATRICULA` do Censo **não entra no modelo principal** (decidido em 2026-12-16). O loader continua pronto, com a lista de colunas em `censo/ano_2019/colunas.py`, para uma robustez com a proporção de alunos com deficiência no 5º ano da escola. Se entrar, vai agregada por escola (uma linha por `CO_ENTIDADE`) e junta como as demais tabelas de escola.
 
-O `TS_DIRETOR` do SAEB não entra por enquanto (não tem forma de acesso nem escolaridade em 2019). Se voltar a entrar, já sai uma linha por escola de `SaebFiltrosDispatch(2019).diretor()`: as 53 escolas de SP com mais de um questionário são descartadas (caveat 1 de `ts_diretor.md`). Isso também tira os alunos delas, se o merge com o diretor for interno.
+O `TS_DIRETOR` do SAEB **fica fora do pipeline** (decidido em 2026-12-17): não tem forma de acesso nem escolaridade em 2019, que vêm do `GESTOR`, e juntá-lo só tiraria escolas. Loader e filtros continuam no código, fora do notebook, para análises de mecanismo (práticas de gestão) ou controles de diretor. Cuidado com o tempo no cargo, que pode ser consequência da forma de ingresso (controle ruim). Se voltar a entrar, já sai uma linha por escola de `SaebFiltrosDispatch(2019).diretor()`: as 53 escolas de SP com mais de um questionário são descartadas (caveat 1 de `ts_diretor.md`). Isso também tira os alunos delas, se o merge com o diretor for interno.
 
 ## Padrão de cada merge (do notebook antigo, com ajustes)
 
@@ -43,7 +43,7 @@ O `TS_DIRETOR` do SAEB não entra por enquanto (não tem forma de acesso nem esc
 | Aluno → escola | Escola mascarada (código começa com 6), que não existe no Censo: 14.779 alunos em 268 escolas no recorte SP municipal | `ts_aluno_5ef.md`, caveat 3 |
 | Aluno → escola | Escola fora dos critérios de elegibilidade | filtro de escolas |
 | Escola → diretor | Escola ativa sem diretor declarado no Censo | `gestor.md`, caveat 3 |
-| Escola → diretor | Escola com dois diretores, se a regra for excluir | `gestor.md`, caveat 2 |
+| Escola → diretor | Escola com dois diretores (105 no recorte, descartadas) | `gestor.md`, caveat 2 |
 
 No notebook antigo (nacional), 12,9% dos diretores do SAEB não acharam escola no Censo. É o mesmo efeito do mascaramento.
 

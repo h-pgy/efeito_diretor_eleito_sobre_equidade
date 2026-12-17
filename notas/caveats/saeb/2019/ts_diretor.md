@@ -5,6 +5,7 @@
 - **Dicionário:** `python -m src.utils.documentacao dicionario saeb 2019 TS_DIRETOR`
 - **Unidade (uma linha = ...):** um questionário de diretor respondido (não uma escola; ver caveat 1).
 - **Tamanho:** 74.176 linhas x 262 colunas.
+- **Uso no estudo:** fora do pipeline principal (decidido em 2026-12-17; ver `notas/metodologia/merges.md`). Loader e `FiltrosDiretorSaeb2019` ficam prontos para análises de mecanismo.
 - **Formato:** separado por vírgula; resposta ausente vem como campo vazio (não como `"."`, como em `TS_ALUNO_5EF`).
 
 ## Caveats

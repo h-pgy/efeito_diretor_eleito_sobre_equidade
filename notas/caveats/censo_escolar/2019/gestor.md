@@ -10,19 +10,21 @@
 
 ### 1. `TP_TIPO_ACESSO_CARGO` só existe para diretores
 
-- **Status:** aberto
+- **Status:** tratado em `FiltroCargoDiretor` e `FiltroAcessoInformado` (`src/pipeline/tratamento/filtro/censo/ano_2019/filtros/`), no orquestrador `FiltrosGestorCenso2019`
 - **O que é:** a tabela traz diretores (`TP_CARGO_GESTOR == 1`) e outros cargos de gestão (`== 2`). A forma de acesso só é preenchida para diretores.
 - **Evidência:** crosstab no arquivo: 161.426 diretores, todos com acesso preenchido; 26.314 "outro cargo", todos com NA. O dicionário diz: "Não aplicável quando TP_CARGO_GESTOR igual a 2".
+- **Recorte (SP, municipal):** 13.127 linhas; 11.916 diretores, nenhum com acesso vazio; os 1.211 vazios são todos de "outro cargo". `FiltroAcessoInformado` não tira nada em 2019: fica para explicitar a regra e para 2023.
 - **Impacto no estudo:** o tratamento tem que vir só das linhas de diretor.
 - **Como tratar:** filtrar `TP_CARGO_GESTOR == 1` antes de montar o tratamento.
 
 ### 2. Escola com mais de um diretor
 
-- **Status:** aberto (ver `notas/metodologia/questoes_metodologicas.md`, questão 3)
+- **Status:** tratado em `FiltroEscolaUmDiretor`, no orquestrador `FiltrosGestorCenso2019`: a escola com mais de um diretor sai inteira (decidido em 2026-12-16, como no `TS_DIRETOR` do SAEB)
 - **O que é:** algumas escolas têm dois diretores, às vezes com formas de acesso diferentes.
 - **Evidência:** entre as municipais de SP, 11.916 diretores; 105 escolas têm 2 diretores (máximo 2) e, em 67 delas, os dois têm `TP_TIPO_ACESSO_CARGO` diferentes.
 - **Impacto no estudo:** um join escola -> diretor duplica alunos, e o tratamento fica ambíguo nessas 67 escolas.
-- **Como tratar:** definir uma regra (excluir as escolas, tratar "algum eleito" como eleito etc.). É decisão metodológica pendente.
+- **Como tratar:** decidido excluir as escolas (todas as linhas delas). Alternativa descartada: tratar "algum eleito" como eleito.
+- **Fluxo no recorte (`FiltrosGestorCenso2019`):** 13.127 linhas → 11.916 diretores (11.811 escolas) → 11.916 com acesso informado → 11.706 escolas com um diretor só (saem 210 linhas de 105 escolas). Eleitos (5 + 6) passam de 268 para 263. Falta medir quantas dessas 105 escolas têm alunos na amostra do SAEB.
 
 ### 3. Escolas ativas sem diretor declarado
 

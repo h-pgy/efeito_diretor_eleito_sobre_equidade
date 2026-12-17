@@ -7,14 +7,16 @@ from src.pipeline.tratamento.filtro.saeb.ano_2019.filtros import (
     FiltroFezProvaMT,
     FiltroItensInse,
     FiltroPreencheuQuestionario,
+    FiltroSpMunicipal,
 )
 
 
 class FiltrosAlunosSaeb2019(OrquestradorFiltros):
     """Filtros dos alunos do 5º ano do SAEB 2019, na ordem de execução.
 
-    Espera a tabela já no recorte do estudo (SP, rede municipal), que é
-    aplicado na leitura pelo loader. A elegibilidade da escola (regular,
+    Começa pelo recorte do estudo (SP, rede municipal). Ele costuma já vir
+    da leitura (`FiltroValores` no loader); aqui é redundante de propósito,
+    para a saída não depender de como a tabela foi lida. A elegibilidade da escola (regular,
     ativa etc.) vem dos filtros do Censo, no merge.
 
     Exemplo:
@@ -24,6 +26,7 @@ class FiltrosAlunosSaeb2019(OrquestradorFiltros):
     """
 
     FILTROS = (
+        FiltroSpMunicipal(),
         FiltroFezProvaMT(),
         FiltroConsistenteCenso(),
         FiltroEscolaIdentificada(),
