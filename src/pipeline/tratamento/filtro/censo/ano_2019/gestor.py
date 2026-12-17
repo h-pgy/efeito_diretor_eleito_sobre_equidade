@@ -24,6 +24,8 @@ class FiltrosGestorCenso2019(OrquestradorFiltros):
         orq.relatorio
     """
 
+    UNIDADE = "gestores"
+    CHAVE_ESCOLA = "CO_ENTIDADE"
     FILTROS = (
         FiltroSpMunicipal(),
         FiltroCargoDiretor(),

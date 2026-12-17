@@ -28,6 +28,8 @@ class FiltrosEscolasCenso2019(OrquestradorFiltros):
         orq.relatorio
     """
 
+    UNIDADE = "escolas"
+    # cada linha já é uma escola: sem CHAVE_ESCOLA
     FILTROS = (
         FiltroSpMunicipal(),
         FiltroEmFuncionamento(),

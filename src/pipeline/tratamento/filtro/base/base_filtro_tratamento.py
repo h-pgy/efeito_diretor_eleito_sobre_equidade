@@ -5,6 +5,7 @@ from abc import ABC, abstractmethod
 import pandas as pd
 
 from src.pipeline.extracao.data_loader.filtros.exceptions import ColunaAusenteError
+from src.pipeline.tratamento.filtro.base.passo_filtro import PassoFiltro
 from src.pipeline.tratamento.filtro.exceptions import FiltroInvalidoError
 
 
@@ -16,6 +17,10 @@ class BaseFiltroTratamento(ABC):
     existem, chama `aplicar` e garante que o resultado é um recorte de
     linhas da entrada: mesmas colunas, nenhuma linha nova. Filtro não cria
     nem altera variável; isso é do tratamento de variáveis, depois.
+
+    Ao rodar, imprime o que fez: nome, descrição e linhas antes → depois,
+    com as removidas em número e em percentual (`verbose=False` cala).
+    Dentro do orquestrador quem imprime é ele, num bloco único.
 
     Filtros devem ser sem estado (o mesmo objeto pode ser reusado). Se
     precisar de parâmetro, receba no `__init__`.
@@ -57,10 +62,18 @@ class BaseFiltroTratamento(ABC):
         if not saida.index.isin(entrada.index).all():
             raise FiltroInvalidoError(f"{nome} devolveu linhas que não estavam na entrada")
 
-    def __call__(self, df: pd.DataFrame) -> pd.DataFrame:
+    def executar(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Valida, aplica e confere a saída, sem imprimir nada."""
         self.validar_colunas(df)
         saida = self.aplicar(df)
         self.validar_saida(df, saida)
+        return saida
+
+    def __call__(self, df: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
+        saida = self.executar(df)
+        if verbose:
+            passo = PassoFiltro(type(self).__name__, self.descricao, len(df), len(saida))
+            print(passo.formatar())
         return saida
 
     def __repr__(self) -> str:

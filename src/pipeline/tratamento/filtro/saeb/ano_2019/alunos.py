@@ -25,6 +25,8 @@ class FiltrosAlunosSaeb2019(OrquestradorFiltros):
         orq.relatorio
     """
 
+    UNIDADE = "alunos"
+    CHAVE_ESCOLA = "ID_ESCOLA"
     FILTROS = (
         FiltroSpMunicipal(),
         FiltroFezProvaMT(),

@@ -2,5 +2,6 @@
 
 from src.pipeline.tratamento.filtro.base.base_filtro_tratamento import BaseFiltroTratamento
 from src.pipeline.tratamento.filtro.base.orquestrador_filtros import OrquestradorFiltros
+from src.pipeline.tratamento.filtro.base.passo_filtro import PassoFiltro
 
-__all__ = ["BaseFiltroTratamento", "OrquestradorFiltros"]
+__all__ = ["BaseFiltroTratamento", "OrquestradorFiltros", "PassoFiltro"]
