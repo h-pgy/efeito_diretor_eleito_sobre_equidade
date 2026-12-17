@@ -15,7 +15,7 @@ Os loaders usam este módulo para não montar caminhos na mão.
 from enum import StrEnum
 from pathlib import Path
 
-from src.config import ORIGINAL_DATA_DIR
+from src.config import CACHE_DIR, ORIGINAL_DATA_DIR
 from src.utils.paths.generic_paths import resolve_path
 
 
@@ -61,3 +61,15 @@ def dados_path(fonte: Fonte | str, ano: int, filename: str | None = None) -> Pat
         -> <ROOT>/data/original_data/2019/saeb/microdados_saeb_2019/DADOS/TS_ALUNO_5EF.csv
     """
     return resolve_path(microdados_path(fonte, ano), "DADOS", filename=filename)
+
+
+def cache_path(fonte: Fonte | str, ano: int, filename: str | None = None) -> Path:
+    """Pasta de cache da fonte no ano (ou um arquivo dentro dela, se `filename`).
+
+    Espelha `original_data/`: `cache/<ano>/<fonte>`.
+
+    Exemplo:
+        cache_path(Fonte.SAEB, 2019)
+        -> <ROOT>/data/cache/2019/saeb
+    """
+    return resolve_path(CACHE_DIR, str(ano), Fonte(fonte).value, filename=filename)

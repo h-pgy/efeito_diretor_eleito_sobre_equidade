@@ -1,21 +1,23 @@
 """Loader base para os microdados em CSV (SAEB, Censo)."""
 
-from collections.abc import Iterator
+from pathlib import Path
 from typing import Any, ClassVar
-
-import pandas as pd
 
 from src.domain.extracao.data_loader.base import CHUNKSIZE_PADRAO, BaseLoader
 from src.domain.extracao.data_loader.filtros import Filtro
-from src.utils.data_read import iter_csv, read_csv
-from src.utils.paths import Fonte, dados_path
+from src.utils.data_read import iter_csv
+from src.utils.data_write import escrever_parquet_em_blocos
+from src.utils.paths import Fonte, cache_path, dados_path
 
 
 class CsvLoader(BaseLoader):
     """Loader de um CSV da pasta `DADOS` de uma fonte/ano.
 
     A subclasse só declara os atributos de classe: `FONTE`, `ANO`, `ARQUIVO`,
-    `SEP` e, se preciso, `NA_VALUES`. Leitura, blocos e filtro vêm prontos.
+    `SEP` e, se preciso, `NA_VALUES`. Cache, leitura, blocos e filtro vêm prontos.
+
+    As opções do CSV (`SEP`, `NA_VALUES`, encoding) só valem na criação do
+    cache. Depois, a leitura é sempre do Parquet em `data/cache/<ano>/<fonte>/`.
     """
 
     FONTE: ClassVar[Fonte]
@@ -42,18 +44,15 @@ class CsvLoader(BaseLoader):
         """Nome do CSV. Sobrescreva se depender de parâmetros (ex.: região)."""
         return self.ARQUIVO
 
-    def _opcoes(self) -> dict[str, Any]:
-        return {
-            "filename": self.path.name,
-            "sep": self.SEP,
-            "na_values": self.NA_VALUES,
-        }
+    def _pasta_cache(self) -> Path:
+        return cache_path(self.FONTE, self.ANO)
 
-    def _colunas(self) -> list[str]:
-        return list(read_csv(self.path.parent, nrows=0, **self._opcoes()).columns)
-
-    def _ler(self, **kwargs: Any) -> pd.DataFrame:
-        return read_csv(self.path.parent, **self._opcoes(), **kwargs)
-
-    def _iter_blocos(self, chunksize: int, **kwargs: Any) -> Iterator[pd.DataFrame]:
-        return iter_csv(self.path.parent, chunksize=chunksize, **self._opcoes(), **kwargs)
+    def _criar_cache(self, destino: Path) -> None:
+        blocos = iter_csv(
+            self.path.parent,
+            filename=self.path.name,
+            chunksize=self.chunksize,
+            sep=self.SEP,
+            na_values=self.NA_VALUES,
+        )
+        escrever_parquet_em_blocos(blocos, destino)

@@ -37,6 +37,11 @@ Questões metodológicas e decisões pendentes estão em `notas/metodologia/ques
   - Loaders de CSV herdam de `CsvLoader` e só declaram `FONTE`, `ANO`, `ARQUIVO`, `SEP` e `NA_VALUES`.
   - Todo loader aceita `filtro=`, um objeto que segue o protocolo `Filtro` (`filtros/filtro.py`). Com filtro, o `BaseLoader` lê em blocos (`chunksize`) e aplica o filtro em cada bloco.
   - Filtro novo: criar um arquivo em `filtros/` com uma subclasse de `BaseFiltro`, definir `colunas`, implementar `mascara(df)` e exportá-la no `__init__.py`. A validação de colunas e da máscara vem pronta. O caso comum é `FiltroValores({"CO_UF": [35], "TP_DEPENDENCIA": [3]})`.
+- **Cache dos loaders** (`src/utils/cache/`, usado pelo `BaseLoader`):
+  - Na primeira leitura, a tabela inteira (sem filtro nem `usecols`) vira Parquet em `data/cache/<ano>/<fonte>/<tabela>__<hash>.parquet`. Toda leitura, inclusive a primeira, sai do Parquet; `filtro`, `usecols`, `nrows` e `dtype` são aplicados nessa leitura.
+  - O `<hash>` é do arquivo `.py` da classe concreta do loader: mudou esse arquivo, o cache antigo é apagado e refeito sozinho. O cache não é versionado.
+  - **Mudou um loader de um jeito que o hash não pega** (`BaseLoader`, `CsvLoader`, `iter_csv`, `escrever_parquet_em_blocos`...)? **Derrube o cache:** `from src.utils.cache import limpar_cache; limpar_cache()` (ou `limpar_cache(Fonte.SAEB, 2019)`). Na dúvida, derrube.
+  - O utilitário genérico é `com_cache(path, criar, abrir)`: `criar(path)` grava o arquivo se ele não existir (de forma atômica, via `.tmp`), e `abrir(path)` lê e devolve o resultado.
 
 ## Estilo de código
 

@@ -1,5 +1,6 @@
 from src.utils.paths import (
     Fonte,
+    cache_path,
     dados_path,
     microdados_path,
     original_data_path,
@@ -8,6 +9,7 @@ from src.utils.paths import (
 
 __all__ = [
     "Fonte",
+    "cache_path",
     "dados_path",
     "microdados_path",
     "original_data_path",
