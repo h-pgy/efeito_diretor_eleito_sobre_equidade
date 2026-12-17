@@ -2,8 +2,7 @@
 
 from typing import Any
 
-from src.domain.extracao.data_loader.base import BaseLoader
-from src.domain.extracao.data_loader.dispatch import BaseDispatch
+from src.domain.extracao.data_loader.base import BaseDispatch, BaseLoader
 from src.domain.extracao.data_loader.saeb.ano_2019 import (
     AlunosSaeb2019,
     DiretorSaeb2019,

@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from src.domain.extracao.data_loader.base import BaseLoader
+from src.domain.extracao.data_loader.base.base_loader import BaseLoader
 
 
 class BaseDispatch:
@@ -11,8 +11,11 @@ class BaseDispatch:
     Cada fonte (SAEB, Censo) cria uma subclasse com um método por tabela
     (ex.: `alunos()`), que devolve o loader daquela tabela no ano escolhido.
 
+    Os kwargs dos métodos vão para o loader (ex.: `filtro`, `usecols`).
+
     Exemplo:
         SaebDispatch(2019).alunos()   # -> AlunosSaeb2019
+        CensoDispatch(2019).escolas(filtro=FiltroValores({"CO_UF": [35]}))
     """
 
     FONTE: str = ""

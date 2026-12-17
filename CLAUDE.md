@@ -28,7 +28,20 @@ Questões metodológicas e decisões pendentes estão em `notas/metodologia/ques
   - Cada fonte tem um `dispatch.py` com uma subclasse de `BaseDispatch`. Ela funciona como factory: é inicializada com o ano, define `FONTE`, `ANOS` e um registro `{ano: classe}` por tabela, e tem um método por tabela (ex.: `alunos()`) que chama `self._resolve` e devolve a classe certa do ano. Os nomes dos métodos são iguais entre os anos.
   - Uso: `SaebDispatch(2019).alunos()` devolve o loader de alunos de 2019. Ano não suportado dá `ValueError`; ano suportado sem implementação dá `NotImplementedError`.
   - Para suportar um ano novo numa tabela, cria-se a classe em `ano_XXXX/` e acrescenta-se uma linha no registro do dispatch.
-  - Referência: `src/domain/extracao/data_loader/` (`dispatch.py` e `saeb/`).
+  - Referência: `src/domain/extracao/data_loader/` (`base/base_dispatch.py` e `saeb/`).
+- **Organização do `data_loader`:**
+  - `base/`: só as classes base abstratas (`base_loader.py` → `BaseLoader`, `base_dispatch.py` → `BaseDispatch`).
+  - `concrete_loader/`: loaders concretos por formato de arquivo, que herdam das bases (`csv_loader.py` → `CsvLoader`).
+  - `filtros/`: o protocolo `Filtro`, a `BaseFiltro` e os filtros concretos, um por arquivo, mais o `exceptions.py`.
+  - `saeb/`, `censo/`: os loaders de cada fonte e ano, que herdam de `concrete_loader/`.
+  - Loaders de CSV herdam de `CsvLoader` e só declaram `FONTE`, `ANO`, `ARQUIVO`, `SEP` e `NA_VALUES`.
+  - Todo loader aceita `filtro=`, um objeto que segue o protocolo `Filtro` (`filtros/filtro.py`). Com filtro, o `BaseLoader` lê em blocos (`chunksize`) e aplica o filtro em cada bloco.
+  - Filtro novo: criar um arquivo em `filtros/` com uma subclasse de `BaseFiltro`, definir `colunas`, implementar `mascara(df)` e exportá-la no `__init__.py`. A validação de colunas e da máscara vem pronta. O caso comum é `FiltroValores({"CO_UF": [35], "TP_DEPENDENCIA": [3]})`.
+
+## Estilo de código
+
+- **Uma classe por arquivo `.py`** (ex.: `BaseLoader` em `base/base_loader.py`, `FiltroValores` em `filtros/filtro_valores.py`). Classes relacionadas viram um subpacote, com um arquivo por classe e as exportações no `__init__.py`. Exceções à regra só em casos muito bem definidos, e com justificativa.
+- **Exceções (classes de erro) ficam em `exceptions.py`.** Essa é a exceção definida à regra acima: cada subpacote tem o seu `exceptions.py`, que pode ter várias classes de erro (ex.: `filtros/exceptions.py` → `ColunaAusenteError`). Nunca crie um arquivo para uma classe de erro só.
 
 ## Git
 

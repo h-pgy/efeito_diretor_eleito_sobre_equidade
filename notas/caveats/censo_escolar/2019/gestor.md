@@ -1,0 +1,41 @@
+# Censo Escolar 2019: GESTOR
+
+- **Arquivo:** `DADOS/GESTOR.CSV` (delimitado por `|`)
+- **Loader:** `CensoDispatch(2019).gestor()` -> `GestorCenso2019`
+- **Dicionário:** `python -m src.utils.documentacao dicionario censo_escolar 2019 gestor`
+- **Unidade (uma linha = ...):** vínculo gestor x escola (`ID_GESTOR`, `CO_ENTIDADE` sem duplicatas: verificado)
+- **Tamanho:** 187.740 linhas x 83 colunas. Municipais de SP: 13.127 linhas em 12.941 escolas.
+
+## Caveats
+
+### 1. `TP_TIPO_ACESSO_CARGO` só existe para diretores
+
+- **Status:** aberto
+- **O que é:** a tabela traz diretores (`TP_CARGO_GESTOR == 1`) e outros cargos de gestão (`== 2`). A forma de acesso só é preenchida para diretores.
+- **Evidência:** crosstab no arquivo: 161.426 diretores, todos com acesso preenchido; 26.314 "outro cargo", todos com NA. O dicionário diz: "Não aplicável quando TP_CARGO_GESTOR igual a 2".
+- **Impacto no estudo:** o tratamento tem que vir só das linhas de diretor.
+- **Como tratar:** filtrar `TP_CARGO_GESTOR == 1` antes de montar o tratamento.
+
+### 2. Escola com mais de um diretor
+
+- **Status:** aberto (ver `notas/metodologia/questoes_metodologicas.md`, questão 3)
+- **O que é:** algumas escolas têm dois diretores, às vezes com formas de acesso diferentes.
+- **Evidência:** entre as municipais de SP, 11.916 diretores; 105 escolas têm 2 diretores (máximo 2) e, em 67 delas, os dois têm `TP_TIPO_ACESSO_CARGO` diferentes.
+- **Impacto no estudo:** um join escola -> diretor duplica alunos, e o tratamento fica ambíguo nessas 67 escolas.
+- **Como tratar:** definir uma regra (excluir as escolas, tratar "algum eleito" como eleito etc.). É decisão metodológica pendente.
+
+### 3. Escolas ativas sem diretor declarado
+
+- **Status:** aberto
+- **O que é:** há escolas municipais ativas de SP sem nenhuma linha de diretor na tabela.
+- **Evidência:** 1.130 das 12.939 escolas municipais ativas de SP (`ESCOLAS.CSV`, `TP_SITUACAO_FUNCIONAMENTO == 1`) não aparecem em `GESTOR.CSV` com `TP_CARGO_GESTOR == 1`.
+- **Impacto no estudo:** sem tratamento definido, essas escolas saem da amostra. Falta ver quantas estão no SAEB 5º ano (muitas devem ser só de creche ou pré-escola).
+- **Como tratar:** medir a perda no join com o SAEB e reportar.
+
+### 4. Categorias mistas de acesso ao cargo
+
+- **Status:** aberto (ver `notas/metodologia/questoes_metodologicas.md`, questão 3)
+- **O que é:** `TP_TIPO_ACESSO_CARGO` tem 7 categorias: 1 proprietário (só privadas), 2 indicação, 3 seleção + indicação, 4 concurso, 5 eleição, 6 seleção + eleição, 7 outro.
+- **Evidência:** dicionário. Diretores municipais de SP: 4 concurso = 6.309; 2 indicação = 3.473; 3 seleção + indicação = 1.335; 7 outro = 531; 6 seleção + eleição = 158; 5 eleição = 110.
+- **Impacto no estudo:** só 268 diretores eleitos (5 + 6) entre os municipais de SP. Isso pesa no poder estatístico da interação.
+- **Como tratar:** decidir como agrupar 3, 6 e 7.
