@@ -24,7 +24,7 @@ A base é o aluno do SAEB; tudo o mais é tabela de escola (uma linha por `CO_EN
 
 A `MATRICULA` do Censo **não entra no modelo principal** (decidido em 2026-12-16). O loader continua pronto, com a lista de colunas em `censo/ano_2019/colunas.py`, para uma robustez com a proporção de alunos com deficiência no 5º ano da escola. Se entrar, vai agregada por escola (uma linha por `CO_ENTIDADE`) e junta como as demais tabelas de escola.
 
-O `TS_DIRETOR` do SAEB não entra por enquanto (não tem forma de acesso nem escolaridade em 2019). Se voltar a entrar, também precisa virar uma linha por escola antes, porque 53 escolas de SP têm mais de um questionário (caveat 1 de `ts_diretor.md`).
+O `TS_DIRETOR` do SAEB não entra por enquanto (não tem forma de acesso nem escolaridade em 2019). Se voltar a entrar, já sai uma linha por escola de `SaebFiltrosDispatch(2019).diretor()`: as 53 escolas de SP com mais de um questionário são descartadas (caveat 1 de `ts_diretor.md`). Isso também tira os alunos delas, se o merge com o diretor for interno.
 
 ## Padrão de cada merge (do notebook antigo, com ajustes)
 

@@ -1,7 +1,10 @@
-"""Filtros de linhas dos alunos do SAEB 2019, um por arquivo."""
+"""Filtros de linhas das tabelas do SAEB 2019 (alunos e diretor), um por arquivo."""
 
 from src.pipeline.tratamento.filtro.saeb.ano_2019.filtros.filtro_consistente_censo import (
     FiltroConsistenteCenso,
+)
+from src.pipeline.tratamento.filtro.saeb.ano_2019.filtros.filtro_escola_diretor_unico import (
+    FiltroEscolaDiretorUnico,
 )
 from src.pipeline.tratamento.filtro.saeb.ano_2019.filtros.filtro_escola_identificada import (
     FiltroEscolaIdentificada,
@@ -14,6 +17,7 @@ from src.pipeline.tratamento.filtro.saeb.ano_2019.filtros.filtro_preencheu_quest
 
 __all__ = [
     "FiltroConsistenteCenso",
+    "FiltroEscolaDiretorUnico",
     "FiltroEscolaIdentificada",
     "FiltroFezProvaMT",
     "FiltroItensInse",

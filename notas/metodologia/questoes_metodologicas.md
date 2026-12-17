@@ -45,7 +45,7 @@ Nota_ij = γ00 + γ01·Eleito_j + γ02·Conc_j
 - A forma de acesso ao cargo (módulo de gestor do Censo 2019 / questionário do diretor do SAEB) tem categorias mistas: processo seletivo seguido de eleição, processo seletivo seguido de indicação, "outra".
 - Definir e justificar em qual grupo cai cada categoria mista. Exemplo: "seleção + eleição" conta como eleito?
 - Checar se Censo e SAEB concordam. **Em 2019 não dá:** o questionário do diretor do SAEB 2019 não pergunta a forma de acesso ao cargo, então o tratamento vem só do Censo (`GESTOR.CSV`, `TP_TIPO_ACESSO_CARGO`). Ver `notas/caveats/saeb/2019/ts_diretor.md`, caveat 2.
-- Definir a regra para escolas com mais de um gestor. No SAEB 2019, 53 escolas municipais de SP têm mais de um questionário de diretor (`notas/caveats/saeb/2019/ts_diretor.md`, caveat 1).
+- Definir a regra para escolas com mais de um gestor. No SAEB 2019, 53 escolas municipais de SP têm mais de um questionário de diretor (`notas/caveats/saeb/2019/ts_diretor.md`, caveat 1): **decidido descartá-las** do `TS_DIRETOR` (`FiltroEscolaDiretorUnico`). A regra do `GESTOR` do Censo continua em aberto.
 
 ## 4. INSE: replicar ou usar o do INEP
 

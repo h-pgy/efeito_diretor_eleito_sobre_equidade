@@ -11,12 +11,12 @@
 
 ### 1. `ID_ESCOLA` não é único: há escolas com mais de um questionário
 
-- **Status:** aberto
+- **Status:** tratado em `FiltroEscolaDiretorUnico`, no orquestrador `FiltrosDiretorSaeb2019`: a escola com mais de um questionário sai inteira (decidido em 2026-12-16)
 - **O que é:** 847 escolas aparecem mais de uma vez (837 com duas linhas, 10 com três; 1.704 linhas ao todo). Nenhuma linha repetida é idêntica, e as respostas divergem já nas primeiras perguntas (Q002 difere em 730 das 847 escolas). Todas essas linhas têm `IN_PREENCHIMENTO_QUESTIONARIO = 1`.
 - **Evidência:** contagem com `df.ID_ESCOLA.duplicated(keep=False)`. O Leia-me (seção "Questionário do Diretor") diz que o questionário foi eletrônico e que o diretor se identificava por CPF + código INEP da escola, então duas pessoas podem ter respondido pela mesma escola.
 - **Recorte (SP, municipal):** 4.981 linhas para 4.927 escolas: 53 escolas repetidas (52 com duas linhas, 1 com três).
 - **Impacto no estudo:** um merge com alunos por `ID_ESCOLA` duplica os alunos dessas escolas. Variáveis de escola (nível 2) ficam ambíguas.
-- **Como tratar:** decidir entre descartar as escolas duplicadas, escolher uma linha (por algum critério, ex.: mais tempo na escola, Q006/Q007) ou agregar. Vale checar no Censo (`GESTOR.CSV`) se essas escolas têm mais de um gestor com `TP_CARGO_GESTOR = 1`. Ligado à questão 3 de `notas/metodologia/questoes_metodologicas.md` ("regra para escolas com mais de um gestor").
+- **Como tratar:** decidido descartar as escolas duplicadas (todas as linhas delas). No recorte, o filtro roda depois dos de escola mascarada e de questionário preenchido e tira 107 linhas de 53 escolas: ficam 4.410 escolas, uma linha cada. Alternativas descartadas: escolher uma linha (ex.: mais tempo na escola, Q006/Q007) ou agregar. Vale checar no Censo (`GESTOR.CSV`) se essas escolas têm mais de um gestor com `TP_CARGO_GESTOR = 1`. Ligado à questão 3 de `notas/metodologia/questoes_metodologicas.md` ("regra para escolas com mais de um gestor").
 
 ### 2. Não há pergunta sobre a forma de acesso ao cargo
 
@@ -28,7 +28,7 @@
 
 ### 3. Códigos de escola e município mascarados (começam com 6)
 
-- **Status:** aberto
+- **Status:** tratado em `FiltroEscolaIdentificada` (`src/pipeline/tratamento/filtro/saeb/ano_2019/filtros/`), no orquestrador `FiltrosDiretorSaeb2019`
 - **O que é:** códigos de escola e município que começam com "6" são fictícios. A escola mascarada tem os dois códigos trocados, e o código fictício é o mesmo em todas as bases do SAEB 2019, mas não existe no Censo.
 - **Evidência:** nota de rodapé 2 da aba `TS_DIRETOR` no dicionário; Leia-me, seção 6 ("Mascaramento das bases"). 10.760 linhas mascaradas no total.
 - **Recorte (SP, municipal):** 253 escolas mascaradas, com `ID_UF` e `ID_DEPENDENCIA_ADM` ainda válidos.
@@ -45,8 +45,10 @@
 
 ### 5. 6.290 questionários não preenchidos
 
-- **Status:** aberto
+- **Status:** tratado em `FiltroPreencheuQuestionario`, no orquestrador `FiltrosDiretorSaeb2019`
 - **O que é:** `IN_PREENCHIMENTO_QUESTIONARIO = 0` em 6.290 linhas (8,5%): a escola está na base, mas as respostas estão vazias.
+- **Recorte (SP, municipal):** 223 linhas com `IN_PREENCHIMENTO_QUESTIONARIO = 0` (12 delas em escolas mascaradas). A flag bate com as respostas: nenhuma linha com 0 tem alguma `TX_RESP_*` preenchida, e nenhuma com 1 está toda vazia. Entre as preenchidas, o número de respostas não vazias vai de 140 a 249 (mediana 211, de 253 perguntas), e não há `"*"`.
+- **Fluxo no recorte (`FiltrosDiretorSaeb2019`):** 4.981 linhas → 4.728 sem escola mascarada → 4.517 com questionário preenchido (4.463 escolas) → 4.410 sem escola com mais de um questionário (caveat 1).
 - **Impacto no estudo:** controles de diretor ficam ausentes para essas escolas. Não afeta o tratamento, que vem do Censo (caveat 2).
 - **Como tratar:** filtrar ou tratar como faltante, se usarmos variáveis desta tabela.
 
