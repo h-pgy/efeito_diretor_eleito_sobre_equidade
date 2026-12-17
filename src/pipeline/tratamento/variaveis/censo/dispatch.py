@@ -4,6 +4,7 @@ from typing import Any
 
 from src.pipeline.base import BaseDispatch
 from src.pipeline.tratamento.variaveis.base import BaseTratamento
+from src.pipeline.tratamento.variaveis.censo.ano_2019 import TratamentoGestorCenso2019
 
 
 class CensoTratamentoDispatch(BaseDispatch[BaseTratamento]):
@@ -23,7 +24,9 @@ class CensoTratamentoDispatch(BaseDispatch[BaseTratamento]):
     ANOS = (2019, 2023)
 
     _ESCOLAS: dict[int, type[BaseTratamento]] = {}
-    _GESTOR: dict[int, type[BaseTratamento]] = {}
+    _GESTOR: dict[int, type[BaseTratamento]] = {
+        2019: TratamentoGestorCenso2019,
+    }
 
     def escolas(self, **kwargs: Any) -> BaseTratamento:
         """Tratamento das variáveis das escolas (`ESCOLAS`)."""

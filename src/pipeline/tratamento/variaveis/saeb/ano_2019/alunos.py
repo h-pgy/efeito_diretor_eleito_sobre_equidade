@@ -5,7 +5,7 @@ import pandas as pd
 from src.pipeline.extracao.data_loader.saeb.ano_2019.colunas import ITENS_INSE
 from src.pipeline.tratamento.variaveis.base import BaseTratamento
 from src.pipeline.tratamento.variaveis.exceptions import CodigoInesperadoError
-from src.pipeline.tratamento.variaveis.saeb.ano_2019.papeis import ALUNOS
+from src.pipeline.tratamento.variaveis.saeb.ano_2019.mapeamento_colunas import ALUNOS
 from src.pipeline.tratamento.variaveis.saeb.ano_2019.recodificacao_inse import (
     CODIGOS_INSE,
     FALTANTES_INSE,
@@ -56,7 +56,7 @@ class TratamentoAlunosSaeb2019(BaseTratamento):
       originais saem.
     - Saem as colunas que só serviram aos filtros ou que vêm de outra fonte
       (`_DESCARTADAS`). O papel de cada coluna que fica (chave, Y, controle,
-      item do INSE) está em `papeis.py` (`ALUNOS`).
+      item do INSE) está em `mapeamento_colunas.py` (`ALUNOS`).
 
     Exemplo:
         SaebTratamentoDispatch(2019).alunos()(df_alunos)

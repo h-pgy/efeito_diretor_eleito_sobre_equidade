@@ -7,6 +7,7 @@ from collections.abc import Mapping
 import pandas as pd
 
 from src.pipeline.extracao.data_loader.filtros.exceptions import ColunaAusenteError
+from src.pipeline.tratamento.variaveis.base.chaves import CHAVES_PADRAO
 from src.pipeline.tratamento.variaveis.base.papel import Papel
 from src.pipeline.tratamento.variaveis.exceptions import PapeisInvalidosError, TratamentoInvalidoError
 from src.utils.formatacao import fmt_int
@@ -33,7 +34,9 @@ class BaseTratamento(ABC):
            não tira linha;
         4. padroniza os nomes de todas as colunas em snake_case minúsculo
            (`utils.nomes_colunas`). Da saída em diante, os nomes são
-           minúsculos: `ID_ESCOLA` vira `id_escola`;
+           minúsculos: `ID_ESCOLA` vira `id_escola`. As chaves que mudam de
+           nome entre fontes ganham um nome só (`chaves.py`): `CO_ENTIDADE`
+           do Censo também vira `id_escola`, e `CO_MUNICIPIO`, `id_municipio`;
         5. confere a saída contra `papeis` (`PapeisInvalidosError`): cada
            coluna tem exatamente um papel e todo papel aponta para colunas
            que saíram. Coluna sem papel não passa: ou ganha um, ou é
@@ -49,7 +52,7 @@ class BaseTratamento(ABC):
         colunas: colunas que o tratamento lê (nomes originais).
         descricao: frase curta do que o tratamento faz.
         papeis: `{Papel: colunas da saída}`, com os nomes em snake_case.
-            Fica em `<fonte>/ano_XXXX/papeis.py`, um dicionário por tabela,
+            Fica em `<fonte>/ano_XXXX/mapeamento_colunas.py`, um dicionário por tabela,
             para ser recuperado depois sem rodar o tratamento.
         UNIDADE: o que cada linha é, para o print ("alunos", "gestores"...).
 
@@ -57,7 +60,7 @@ class BaseTratamento(ABC):
         class TratamentoGestorCenso2019(BaseTratamento):
             colunas = ("TP_TIPO_ACESSO_CARGO",)
             descricao = "Recodifica a forma de acesso ao cargo"
-            papeis = GESTOR  # de censo/ano_2019/papeis.py
+            papeis = GESTOR  # de censo/ano_2019/mapeamento_colunas.py
             UNIDADE = "gestores"
 
             def tratar(self, df):
@@ -144,7 +147,7 @@ class BaseTratamento(ABC):
         self.validar_colunas(df)
         saida = self.tratar(df.copy())
         self.validar_saida(df, saida)
-        saida = padronizar_colunas(saida)
+        saida = padronizar_colunas(saida, CHAVES_PADRAO)
         self.validar_papeis(saida)
         self._resumo = self._formatar_resumo(saida)
         if self.verbose:

@@ -1,11 +1,11 @@
-"""Papel de cada coluna que sai do tratamento de variáveis do SAEB 2019.
+"""Mapeamento de colunas do tratamento de variáveis do SAEB 2019: o papel de cada coluna da saída.
 
 Um dicionário por tabela, `{Papel: colunas}`, com os nomes da saída (já em
 snake_case). O `BaseTratamento` confere que a saída tem exatamente estas
 colunas, cada uma com um papel só, e imprime o mapa ao terminar. Para
 recuperar depois (ex.: as colunas do INSE na TRI):
 
-    from src.pipeline.tratamento.variaveis.saeb.ano_2019.papeis import ALUNOS
+    from src.pipeline.tratamento.variaveis.saeb.ano_2019.mapeamento_colunas import ALUNOS
     ALUNOS[Papel.INSE]
 
 Mesma ideia do `colunas.py` dos loaders: a configuração fica fora da classe.

@@ -33,5 +33,5 @@ class PapeisInvalidosError(ValueError):
 
     Aparece quando uma coluna da saída não tem papel, quando um papel aponta
     para uma coluna que não saiu ou quando uma coluna tem mais de um papel.
-    Os papéis ficam em `<fonte>/ano_XXXX/papeis.py`.
+    Os papéis ficam em `<fonte>/ano_XXXX/mapeamento_colunas.py`.
     """

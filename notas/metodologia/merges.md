@@ -4,7 +4,7 @@ Guia para montar a base do estudo (aluno no nível 1, escola no nível 2). Basea
 
 ## Chaves
 
-O merge recebe as tabelas já tratadas, com colunas em snake_case minúsculo: as chaves chegam como `id_escola` e `co_entidade`. Os nomes abaixo são os dos microdados.
+O merge recebe as tabelas já tratadas, com colunas em snake_case minúsculo: a escola chega como `id_escola` dos dois lados (o `CO_ENTIDADE` do Censo é renomeado no tratamento, `variaveis/base/chaves.py`), e o município, como `id_municipio`. Os nomes abaixo são os dos microdados.
 
 | Ligação | SAEB | Censo | Observação |
 |---|---|---|---|

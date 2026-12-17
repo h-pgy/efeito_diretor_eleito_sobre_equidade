@@ -36,8 +36,12 @@
 
 ### 4. Categorias mistas de acesso ao cargo
 
-- **Status:** aberto (ver `notas/metodologia/questoes_metodologicas.md`, questão 3)
+- **Status:** tratado (decidido em 2026-12-17). `FiltroAcessoClassificavel`, último filtro de `FiltrosGestorCenso2019`, tira o 7 ("Outro"); `TratamentoGestorCenso2019` (`src/pipeline/tratamento/variaveis/censo/ano_2019/gestor.py`) cria as dummies.
 - **O que é:** `TP_TIPO_ACESSO_CARGO` tem 7 categorias: 1 proprietário (só privadas), 2 indicação, 3 seleção + indicação, 4 concurso, 5 eleição, 6 seleção + eleição, 7 outro.
-- **Evidência:** dicionário. Diretores municipais de SP: 4 concurso = 6.309; 2 indicação = 3.473; 3 seleção + indicação = 1.335; 7 outro = 531; 6 seleção + eleição = 158; 5 eleição = 110.
-- **Impacto no estudo:** só 268 diretores eleitos (5 + 6) entre os municipais de SP. Isso pesa no poder estatístico da interação.
-- **Como tratar:** decidir como agrupar 3, 6 e 7.
+- **Evidência:** dicionário. Diretores municipais de SP: 4 concurso = 6.309; 2 indicação = 3.473; 3 seleção + indicação = 1.335; 7 outro = 531; 6 seleção + eleição = 158; 5 eleição = 110. O formulário do gestor de 2019 (questão 17, `Cadastro_Gestor_Escolar.pdf`) não tem campo para descrever o "Outro", e nem o Leia-me nem as notas informativas falam dele.
+- **Impacto no estudo:** poucos eleitos. Nas escolas que têm alunos na amostra do SAEB (4.066 com diretor, antes de tirar o 7): 94 eleitos (5 + 6), em cerca de 30 municípios; um só município (3523909) tem 18 deles.
+- **Como tratar:** a etapa de seleção não muda o grupo: quem decide no fim é a gestão (indicado) ou a comunidade (eleito).
+  - indicado (base) = 2 + 3; eleito (`is_eleito`, tratamento) = 5 + 6; concursado (`is_concursado`) = 4;
+  - 7 sai da amostra: não se sabe o que abrange. O filtro roda depois de `FiltroEscolaUmDiretor`, para que uma escola com dois diretores, um deles "Outro", saia inteira;
+  - formas diferentes dentro da mesma rede municipal são esperadas: a regra de provimento muda com o tempo e os diretores que entraram por regras antigas continuam no cargo.
+- **Fluxo no recorte:** 11.706 escolas com um diretor → 11.198 sem "Outro" (saem 508). Eleitos: 263; concursados: 6.230.

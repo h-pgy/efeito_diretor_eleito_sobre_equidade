@@ -13,6 +13,8 @@ Notas sobre o desenho do estudo: efeito do diretor eleito sobre o desempenho em 
 | Raça do aluno: uma dummy preto/pardo/indígena (base: branco ou amarelo) e uma dummy de não declarada ("Não quero declarar", `*` ou NA) | **Adotado** |
 | Itens do INSE recodificados exatamente como no Anexo da nota técnica do INEP (questão 4) | **Adotado** |
 | `MATRICULA` do Censo fora do modelo principal (deficiência agregada fica para robustez; tamanho da escola vem do SAEB) | **Adotado** |
+| Tratamento: eleito = eleição + seleção e eleição; concursado = concurso; base indicado = indicação + seleção e indicação; "Outro" sai (questão 3) | **Adotado** |
+| Controles do diretor (do `GESTOR`): `is_graduacao` e `is_pos_graduacao`, com base no diretor sem superior completo; vínculo (`TP_TIPO_CONTRATACAO`) fica fora por depender da forma de acesso | **Adotado** |
 | Demais pontos abaixo | Em aberto, para revisitar |
 
 ## Modelo de referência
@@ -45,7 +47,9 @@ Nota_ij = γ00 + γ01·Eleito_j + γ02·Conc_j
 ## 3. Codificação do tratamento
 
 - A forma de acesso ao cargo (módulo de gestor do Censo 2019 / questionário do diretor do SAEB) tem categorias mistas: processo seletivo seguido de eleição, processo seletivo seguido de indicação, "outra".
-- Definir e justificar em qual grupo cai cada categoria mista. Exemplo: "seleção + eleição" conta como eleito?
+- **Decidido (2026-12-17):** a etapa de seleção não muda o grupo, porque quem decide no fim é a gestão ou a comunidade. Eleito = 5 (eleição) + 6 (seleção + eleição); indicado, a base = 2 (indicação) + 3 (seleção + indicação); concursado = 4. O 7 ("Outro") sai da amostra (`FiltroAcessoClassificavel`): o formulário não pede descrição e a documentação não diz o que ele abrange. Código: `TratamentoGestorCenso2019` → `is_eleito`, `is_concursado`. Ver `notas/caveats/censo_escolar/2019/gestor.md`, caveat 4.
+- Formas diferentes dentro da mesma rede municipal são esperadas: a regra de provimento muda com o tempo e os diretores que entraram por regras antigas continuam no cargo (190 dos 589 municípios da amostra têm mais de uma forma).
+- **Poder:** nas escolas com alunos no SAEB, são só 94 eleitos, em cerca de 30 municípios, e um município tem 18 deles. Com erro clusterizado por município (questão 2), a precisão de γ11 vai ser baixa; reportar e checar a sensibilidade à retirada desse município.
 - Checar se Censo e SAEB concordam. **Em 2019 não dá:** o questionário do diretor do SAEB 2019 não pergunta a forma de acesso ao cargo, então o tratamento vem só do Censo (`GESTOR.CSV`, `TP_TIPO_ACESSO_CARGO`). Ver `notas/caveats/saeb/2019/ts_diretor.md`, caveat 2.
 - Definir a regra para escolas com mais de um gestor. No SAEB 2019, 53 escolas municipais de SP têm mais de um questionário de diretor (`notas/caveats/saeb/2019/ts_diretor.md`, caveat 1): **decidido descartá-las** do `TS_DIRETOR` (`FiltroEscolaDiretorUnico`). No `GESTOR` do Censo, a mesma regra: **decidido descartar** as 105 escolas municipais de SP com mais de um diretor (`FiltroEscolaUmDiretor`; `notas/caveats/censo_escolar/2019/gestor.md`, caveat 2).
 

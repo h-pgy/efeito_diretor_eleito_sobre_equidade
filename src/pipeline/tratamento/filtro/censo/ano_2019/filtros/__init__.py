@@ -1,5 +1,9 @@
 """Filtros de linhas das tabelas do Censo Escolar 2019, um por arquivo."""
 
+from src.pipeline.tratamento.filtro.censo.ano_2019.filtros.filtro_acesso_classificavel import (
+    ACESSOS_CLASSIFICAVEIS,
+    FiltroAcessoClassificavel,
+)
 from src.pipeline.tratamento.filtro.censo.ano_2019.filtros.filtro_acesso_informado import (
     FiltroAcessoInformado,
 )
@@ -35,6 +39,8 @@ from src.pipeline.tratamento.filtro.censo.ano_2019.filtros.filtro_vinculo_secret
 )
 
 __all__ = [
+    "ACESSOS_CLASSIFICAVEIS",
+    "FiltroAcessoClassificavel",
     "FiltroAcessoInformado",
     "FiltroCargoDiretor",
     "FiltroEmFuncionamento",

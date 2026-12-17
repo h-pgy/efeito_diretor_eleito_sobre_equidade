@@ -2,6 +2,7 @@
 
 from src.pipeline.tratamento.filtro.base import OrquestradorFiltros
 from src.pipeline.tratamento.filtro.censo.ano_2019.filtros import (
+    FiltroAcessoClassificavel,
     FiltroAcessoInformado,
     FiltroCargoDiretor,
     FiltroEscolaUmDiretor,
@@ -17,6 +18,8 @@ class FiltrosGestorCenso2019(OrquestradorFiltros):
     para a saída não depender de como a tabela foi lida. A saída tem uma linha por
     escola (`CO_ENTIDADE` único), pronta para o merge `m:1` com os alunos:
     escolas com mais de um diretor saem inteiras (caveat 2 de `gestor.md`).
+    Por último saem os diretores com acesso "Outro", que não cabe em
+    indicado, concursado ou eleito (caveat 4 de `gestor.md`).
 
     Exemplo:
         orq = CensoFiltrosDispatch(2019).gestor()
@@ -31,4 +34,5 @@ class FiltrosGestorCenso2019(OrquestradorFiltros):
         FiltroCargoDiretor(),
         FiltroAcessoInformado(),
         FiltroEscolaUmDiretor(),
+        FiltroAcessoClassificavel(),
     )
