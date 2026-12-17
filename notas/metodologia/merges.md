@@ -18,7 +18,7 @@ Consequência: tudo o que vem do Censo entra **no nível da escola**. Informaç�
 A base é o aluno do SAEB; tudo o mais é tabela de escola (uma linha por `CO_ENTIDADE`) juntada a ela.
 
 1. **SAEB alunos** (`TS_ALUNO_5EF`), já limpo: SP, municipal, com `IN_PROFICIENCIA_MT == 1`. Uma linha por `ID_ALUNO`.
-2. **+ Censo escolas** (`ESCOLAS`), já filtrado para as escolas elegíveis (municipal de SP, ativa, regular, oferece anos iniciais, fora de unidade prisional ou socioeducativa). Funciona como filtro de elegibilidade: aluno de escola fora dessa lista sai.
+2. **+ Censo escolas** (`ESCOLAS`), filtrado por `CensoFiltrosDispatch(2019).escolas()`: municipal de SP, ativa, regular, oferece anos iniciais em classe comum, vinculada só à Secretaria de Educação, fora de localização diferenciada (assentamento, terra indígena, quilombo), não indígena e fora de unidade prisional ou socioeducativa. São 5.416 escolas. Funciona como filtro de elegibilidade: aluno de escola fora dessa lista sai.
 3. **+ Censo gestor** (`GESTOR`), reduzido a **uma linha por escola**: sai de `CensoFiltrosDispatch(2019).gestor()`: só `TP_CARGO_GESTOR == 1`, com forma de acesso informada, e as escolas com dois diretores descartadas (caveat 2 de `gestor.md`). Traz o tratamento (`TP_TIPO_ACESSO_CARGO`) e a escolaridade do diretor.
 4. **Tamanho da escola** sai do próprio SAEB: número de alunos (ou de turmas, `ID_TURMA`) do 5º ano por escola, calculado antes ou depois dos merges.
 
@@ -41,7 +41,7 @@ O `TS_DIRETOR` do SAEB **fica fora do pipeline** (decidido em 2026-12-17): não 
 |---|---|---|
 | Aluno sem proficiência | `IN_PROFICIENCIA_MT == 0` | `ts_aluno_5ef.md`, caveat 2 |
 | Aluno → escola | Escola mascarada (código começa com 6), que não existe no Censo: 14.779 alunos em 268 escolas no recorte SP municipal | `ts_aluno_5ef.md`, caveat 3 |
-| Aluno → escola | Escola fora dos critérios de elegibilidade | filtro de escolas |
+| Aluno → escola | Escola fora dos critérios de elegibilidade: 12 escolas e 272 alunos em 2019, todas em localização diferenciada | `escolas.md`, caveat 4 |
 | Escola → diretor | Escola ativa sem diretor declarado no Censo | `gestor.md`, caveat 3 |
 | Escola → diretor | Escola com dois diretores (105 no recorte, descartadas) | `gestor.md`, caveat 2 |
 

@@ -4,7 +4,10 @@ from typing import Any
 
 from src.pipeline.base import BaseDispatch
 from src.pipeline.tratamento.filtro.base import OrquestradorFiltros
-from src.pipeline.tratamento.filtro.censo.ano_2019 import FiltrosGestorCenso2019
+from src.pipeline.tratamento.filtro.censo.ano_2019 import (
+    FiltrosEscolasCenso2019,
+    FiltrosGestorCenso2019,
+)
 
 
 class CensoFiltrosDispatch(BaseDispatch[OrquestradorFiltros]):
@@ -26,9 +29,16 @@ class CensoFiltrosDispatch(BaseDispatch[OrquestradorFiltros]):
     ETAPA = "filtros"
     ANOS = (2019, 2023)
 
+    _ESCOLAS: dict[int, type[OrquestradorFiltros]] = {
+        2019: FiltrosEscolasCenso2019,
+    }
     _GESTOR: dict[int, type[OrquestradorFiltros]] = {
         2019: FiltrosGestorCenso2019,
     }
+
+    def escolas(self, **kwargs: Any) -> OrquestradorFiltros:
+        """Orquestrador dos filtros das escolas (`ESCOLAS`)."""
+        return self._resolve(self._ESCOLAS, "escolas", **kwargs)
 
     def gestor(self, **kwargs: Any) -> OrquestradorFiltros:
         """Orquestrador dos filtros dos gestores (`GESTOR`)."""

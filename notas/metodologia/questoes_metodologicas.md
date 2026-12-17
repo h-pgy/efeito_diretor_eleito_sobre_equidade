@@ -106,7 +106,7 @@ Fonte: `notas/referencias/indicador_nivel_socioeconomico_saeb_2019_nota_tecnica 
 
 - Proficiência em matemática na escala SAEB.
 - Pesos: decidido não usar. No recorte SP municipal, `IN_AMOSTRA = 0` para todos, e `PESO_ALUNO_MT` tem média 1,09: é ajuste de não resposta, não peso amostral (`notas/caveats/saeb/2019/ts_aluno_5ef.md`, caveat 4). Robustez possível com o peso.
-- Filtros: rede municipal, UF = SP, escolas regulares (excluir unidades prisionais e socioeducativas), alunos presentes na prova de matemática.
+- Filtros: rede municipal, UF = SP, escolas regulares e ativas com anos iniciais em classe comum, sem escolas em localização diferenciada (assentamento, terra indígena, quilombo), indígenas ou em unidade prisional ou socioeducativa (`FiltrosEscolasCenso2019`; caveats 4 a 6 de `escolas.md`), alunos presentes na prova de matemática.
 
 ## 8. Análise posterior dos efeitos por escola
 
